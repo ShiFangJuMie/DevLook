@@ -10,19 +10,77 @@ public enum SafeFileReadError: Error, Equatable, LocalizedError, Sendable {
     case unreadableContent(String)
 
     public var errorDescription: String? {
+        localizedMessage(locale: .current())
+    }
+
+    public func localizedMessage(locale: PreviewLocale) -> String {
         switch self {
         case .directoryNotSupported:
-            return "Directories and bundles are not text files."
+            switch locale {
+            case .english: return "Directories and bundles are not text files."
+            case .simplifiedChinese: return "文件夹与包目录不是纯文本文件。"
+            case .traditionalChinese: return "資料夾與套件目錄不是純文字檔案。"
+            case .japanese: return "フォルダやパッケージはテキストファイルではありません。"
+            case .korean: return "폴더 및 번들은 텍스트 파일이 아닙니다."
+            case .german: return "Ordner und Pakete sind keine Textdateien."
+            case .french: return "Les dossiers et paquets ne sont pas des fichiers texte."
+            case .spanish: return "Las carpetas y paquetes no son archivos de texto."
+            }
         case .fileNotFound:
-            return "The target file does not exist."
+            switch locale {
+            case .english: return "The target file does not exist."
+            case .simplifiedChinese: return "目标文件不存在。"
+            case .traditionalChinese: return "目標檔案不存在。"
+            case .japanese: return "対象のファイルが存在しません。"
+            case .korean: return "대상 파일이 존재하지 않습니다."
+            case .german: return "Die Zieldatei existiert nicht."
+            case .french: return "Le fichier cible est introuvable."
+            case .spanish: return "El archivo de destino no existe."
+            }
         case .excludedSystemType(let label):
-            return "Skipped \(label) so macOS native Quick Look preview handles it."
+            switch locale {
+            case .english: return "Skipped \(label) so macOS native Quick Look preview handles it."
+            case .simplifiedChinese: return "已跳过 \(label)，交由 macOS 系统原生快速查看处理。"
+            case .traditionalChinese: return "已略過 \(label)，交由 macOS 系統原生快速查看處理。"
+            case .japanese: return "macOS 標準のクイックルックで表示するため \(label) をスキップしました。"
+            case .korean: return "macOS 기본 미리보기에서 처리하도록 \(label) 항목을 건너뛰었습니다."
+            case .german: return "\(label) übersprungen, damit die native macOS-Vorschau verwendet wird."
+            case .french: return "\(label) ignoré afin d’utiliser l’aperçu natif Coup d’œil de macOS."
+            case .spanish: return "Se omitió \(label) para que lo gestione la Vista Rápida nativa de macOS."
+            }
         case .excludedBySettings(let pattern):
-            return "Skipped because \(pattern) is in your Ignored Extensions list (falls back to macOS native preview)."
+            switch locale {
+            case .english: return "Skipped because \(pattern) is in your Ignored Extensions list (falls back to macOS native preview)."
+            case .simplifiedChinese: return "已跳过：\(pattern) 位于你的「忽略后缀」列表中（将退回 macOS 系统自带预览）。"
+            case .traditionalChinese: return "已略過：\(pattern) 位於你的「忽略副檔名」清單中（將退回 macOS 系統內建預覽）。"
+            case .japanese: return "\(pattern) は「除外する拡張子」に含まれているためスキップしました（macOS 標準プレビューを使用）。"
+            case .korean: return "\(pattern) 항목이 ‘제외할 확장자’ 목록에 있어 건너뛰었습니다 (macOS 기본 미리보기 사용)."
+            case .german: return "Übersprungen, da \(pattern) in „Ignorierte Endungen“ steht (macOS-Standardvorschau wird verwendet)."
+            case .french: return "Ignoré car \(pattern) figure dans vos extensions ignorées (retour à l’aperçu natif macOS)."
+            case .spanish: return "Omitido porque \(pattern) está en la lista de extensiones ignoradas (usa la vista previa nativa de macOS)."
+            }
         case .binaryFileDetected(let reason):
-            return "Binary file skipped (\(reason))."
+            switch locale {
+            case .english: return "Binary file skipped (\(reason))."
+            case .simplifiedChinese: return "已跳过二进制文件（\(reason)）。"
+            case .traditionalChinese: return "已略過二進位檔案（\(reason)）。"
+            case .japanese: return "バイナリファイルをスキップしました（\(reason)）。"
+            case .korean: return "바이너리 파일을 건너뛰었습니다 (\(reason))."
+            case .german: return "Binärdatei übersprungen (\(reason))."
+            case .french: return "Fichier binaire ignoré (\(reason))."
+            case .spanish: return "Archivo binario omitido (\(reason))."
+            }
         case .unreadableContent(let detail):
-            return "Unable to read text content: \(detail)"
+            switch locale {
+            case .english: return "Unable to read text content: \(detail)"
+            case .simplifiedChinese: return "无法读取文本内容：\(detail)"
+            case .traditionalChinese: return "無法讀取文字內容：\(detail)"
+            case .japanese: return "テキスト内容を読み取れませんでした：\(detail)"
+            case .korean: return "텍스트 내용을 읽을 수 없습니다: \(detail)"
+            case .german: return "Textinhalt konnte nicht gelesen werden: \(detail)"
+            case .french: return "Impossible de lire le contenu texte : \(detail)"
+            case .spanish: return "No se pudo leer el contenido de texto: \(detail)"
+            }
         }
     }
 }

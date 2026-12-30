@@ -17,6 +17,16 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FORMATS_PATH = ROOT / "Config" / "formats.json"
+SUPPORTED_LOCALIZATIONS = [
+    "en",
+    "zh-Hans",
+    "zh-Hant",
+    "ja",
+    "ko",
+    "de",
+    "fr",
+    "es",
+]
 
 
 def pbx_id(key: str) -> str:
@@ -100,7 +110,7 @@ def generate_info_plists() -> None:
         "CFBundleIconName": "AppIcon",
         "CFBundleIdentifier": "$(PRODUCT_BUNDLE_IDENTIFIER)",
         "CFBundleInfoDictionaryVersion": "6.0",
-        "CFBundleLocalizations": ["en", "zh-Hans"],
+        "CFBundleLocalizations": SUPPORTED_LOCALIZATIONS,
         "CFBundleName": "$(PRODUCT_NAME)",
         "CFBundlePackageType": "$(PRODUCT_BUNDLE_PACKAGE_TYPE)",
         "CFBundleShortVersionString": "1.0.0",
@@ -129,7 +139,7 @@ def generate_info_plists() -> None:
         "CFBundleExecutable": "$(EXECUTABLE_NAME)",
         "CFBundleIdentifier": "$(PRODUCT_BUNDLE_IDENTIFIER)",
         "CFBundleInfoDictionaryVersion": "6.0",
-        "CFBundleLocalizations": ["en", "zh-Hans"],
+        "CFBundleLocalizations": SUPPORTED_LOCALIZATIONS,
         "CFBundleName": "$(PRODUCT_NAME)",
         "CFBundlePackageType": "$(PRODUCT_BUNDLE_PACKAGE_TYPE)",
         "CFBundleShortVersionString": "1.0.0",
@@ -168,7 +178,7 @@ def generate_info_plists() -> None:
         "CFBundleExecutable": "$(EXECUTABLE_NAME)",
         "CFBundleIdentifier": "$(PRODUCT_BUNDLE_IDENTIFIER)",
         "CFBundleInfoDictionaryVersion": "6.0",
-        "CFBundleLocalizations": ["en", "zh-Hans"],
+        "CFBundleLocalizations": SUPPORTED_LOCALIZATIONS,
         "CFBundleName": "$(PRODUCT_NAME)",
         "CFBundlePackageType": "$(PRODUCT_BUNDLE_PACKAGE_TYPE)",
         "CFBundleShortVersionString": "1.0.0",
@@ -603,6 +613,12 @@ def generate_xcodeproj() -> None:
             "\t\t\t\ten,",
             "\t\t\t\tBase,",
             '\t\t\t\t"zh-Hans",',
+            '\t\t\t\t"zh-Hant",',
+            "\t\t\t\tja,",
+            "\t\t\t\tko,",
+            "\t\t\t\tde,",
+            "\t\t\t\tfr,",
+            "\t\t\t\tes,",
             "\t\t\t);",
             f"\t\t\tmainGroup = {main_group_id};",
             "\t\t\tpackageReferences = (",

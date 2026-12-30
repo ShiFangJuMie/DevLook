@@ -139,4 +139,58 @@ struct RenderingTests {
             _ = try PreviewDocumentBuilder.buildPreview(for: svgURL, settings: DevLookSettings())
         }
     }
+
+    @Test("Resolves all 8 supported global locales and renders localized preview chrome")
+    func globalEightLocalesResolutionAndRendering() throws {
+        #expect(PreviewLocale.allCases.count == 8)
+        #expect(PreviewLocale.resolve(preferredLanguages: ["zh-Hans-CN"]) == .simplifiedChinese)
+        #expect(PreviewLocale.resolve(preferredLanguages: ["zh-CN"]) == .simplifiedChinese)
+        #expect(PreviewLocale.resolve(preferredLanguages: ["zh-Hant-TW"]) == .traditionalChinese)
+        #expect(PreviewLocale.resolve(preferredLanguages: ["zh-HK"]) == .traditionalChinese)
+        #expect(PreviewLocale.resolve(preferredLanguages: ["en-US"]) == .english)
+        #expect(PreviewLocale.resolve(preferredLanguages: ["ja-JP"]) == .japanese)
+        #expect(PreviewLocale.resolve(preferredLanguages: ["ko-KR"]) == .korean)
+        #expect(PreviewLocale.resolve(preferredLanguages: ["de-DE"]) == .german)
+        #expect(PreviewLocale.resolve(preferredLanguages: ["fr-FR"]) == .french)
+        #expect(PreviewLocale.resolve(preferredLanguages: ["es-419"]) == .spanish)
+        #expect(PreviewLocale.resolve(preferredLanguages: ["it-IT", "fr-CA"]) == .french)
+        #expect(PreviewLocale.resolve(preferredLanguages: ["pt-BR"]) == .english)
+
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("DevLookI18N-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+
+        let largeMD = dir.appendingPathComponent("GUIDE.md")
+        let body = "# Global Guide\n\n" + String(repeating: "Hello world line.\n", count: 250)
+        try Data(body.utf8).write(to: largeMD)
+
+        let expectedCopyLabels: [PreviewLocale: String] = [
+            .english: "Copy",
+            .simplifiedChinese: "复制",
+            .traditionalChinese: "複製",
+            .japanese: "コピー",
+            .korean: "복사",
+            .german: "Kopieren",
+            .french: "Copier",
+            .spanish: "Copiar",
+        ]
+
+        var smallCapSettings = DevLookSettings()
+        smallCapSettings.truncationLimitKB = 1 // 1 KB cap to exercise localized truncation banner
+
+        for locale in PreviewLocale.allCases {
+            let payload = try PreviewDocumentBuilder.buildPreview(
+                for: largeMD,
+                forceMarkdownMode: true,
+                settings: smallCapSettings,
+                locale: locale
+            )
+            #expect(payload.html.contains("<html lang=\"\(locale.rawValue)\">"))
+            #expect(payload.html.contains(expectedCopyLabels[locale]!))
+            #expect(payload.html.contains("class=\"truncation-banner\""))
+
+            let errMsg = SafeFileReadError.excludedBySettings(pattern: ".csv").localizedMessage(locale: locale)
+            #expect(errMsg.contains(".csv"))
+        }
+    }
 }

@@ -9,7 +9,7 @@
     <img src="https://img.shields.io/badge/Platform-macOS%2015.0%2B-000000?logo=apple&logoColor=white" alt="macOS 15.0+" />
     <img src="https://img.shields.io/badge/Swift-6.0-F05138?logo=swift&logoColor=white" alt="Swift 6.0" />
     <img src="https://img.shields.io/badge/Syntax-Tree--sitter-10B981" alt="Tree-sitter" />
-    <img src="https://img.shields.io/badge/i18n-English%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-6366F1" alt="Bilingual i18n" />
+    <img src="https://img.shields.io/badge/i18n-8%20Languages-6366F1" alt="8 Languages i18n" />
     <img src="https://img.shields.io/badge/License-MIT-F43F5E" alt="MIT License" />
   </p>
 </div>
@@ -62,8 +62,8 @@ macOS assigns bare `.ts` and `.mts` files to `public.mpeg-2-transport-stream` an
 - Streams only the head of large files in 64 KB `FileHandle` chunks up to a configurable threshold (**256 KB / 512 KB default / 1 MB / 2 MB**), staying safely under Quick Look's ~100 MB memory ceiling.
 - Auto-detects **UTF-8** (with/without BOM), **UTF-16 LE/BE**, **Windows-1252**, and **ISO-8859-1**, with multi-byte UTF-8 boundary trimming so truncated CJK characters or emoji are never sliced mid-codepoint.
 
-### 6. Focused SwiftUI Host App & Native Bilingual UI
-Built with a subtraction-first design and full **English (`en`)** & **Simplified Chinese (`zh-Hans`)** localization via Xcode String Catalogs (`.xcstrings`):
+### 6. Focused SwiftUI Host App & Native 8-Language UI
+Built with a subtraction-first design and native localization across **8 global languages** (`English`, `简体中文`, `繁體中文`, `日本語`, `한국어`, `Deutsch`, `Français`, `Español`) via Xcode String Catalogs (`.xcstrings`):
 - **Appearance**: 6 color themes (`System Auto`, `GitHub Light`, `GitHub Dark`, `Nord`, `Dracula`, `Solarized Light`), 4 monospace font stacks (`SF Mono`, `Menlo`, `JetBrains Mono`, `Fira Code`), font size (`11–20 pt`), line numbers, soft word wrap, tab width (`2 / 4 / 8`), default Markdown view, and truncation limit.
 - **Rules**: Quick shortcut to macOS Quick Look Extension Settings & `qlmanage -r`, per-suffix wrapper toggles + custom wrapper suffixes, custom filename/extension → language rules (e.g. `.myconf → YAML`, `Jenkinsfile → Code`), and ignored extensions (fall back to macOS native Quick Look, e.g. `.csv`).
 - **Preview Playground**: Built-in presets plus drag-and-drop from Finder to inspect live syntax highlighting, stripped wrapper chains, detected macOS UTIs, file size, and encoding.

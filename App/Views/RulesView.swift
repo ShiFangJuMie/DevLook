@@ -114,7 +114,7 @@ struct RulesView: View {
                                 text: $newWrapperSuffix
                             )
                             .textFieldStyle(.roundedBorder)
-                            .frame(maxWidth: 200)
+                            .frame(maxWidth: 240)
                             .onSubmit(submitNewWrapper)
 
                             Button(String(localized: "rules.add_button"), action: submitNewWrapper)
@@ -199,7 +199,7 @@ struct RulesView: View {
                         text: $newIgnoredSuffix
                     )
                     .textFieldStyle(.roundedBorder)
-                    .frame(maxWidth: 240)
+                    .frame(maxWidth: 280)
                     .onSubmit(submitIgnoredSuffix)
 
                     Button(String(localized: "rules.add_button"), action: submitIgnoredSuffix)

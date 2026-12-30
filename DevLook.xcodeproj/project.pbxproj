@@ -288,6 +288,12 @@
 				en,
 				Base,
 				"zh-Hans",
+				"zh-Hant",
+				ja,
+				ko,
+				de,
+				fr,
+				es,
 			);
 			mainGroup = 61C4B581500CC64DD4448876;
 			packageReferences = (

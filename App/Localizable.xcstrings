@@ -4,309 +4,573 @@
     "appearance.font_family" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Monospace-Schriftart" } },
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Monospace Font" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "等宽字体" } }
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Fuente monoespaciada" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Police à chasse fixe" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "等幅フォント" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "고정폭 글꼴" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "等宽字体" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "等寬字體" } }
       }
     },
     "appearance.font_size" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Schriftgröße" } },
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Font Size" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "字号大小" } }
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Tamaño de fuente" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Taille de police" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "フォントサイズ" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "글자 크기" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "字号大小" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "字級大小" } }
       }
     },
     "appearance.line_numbers" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Zeilennummern anzeigen" } },
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Show Line Numbers" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "显示行号" } }
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Mostrar números de línea" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Afficher les numéros de ligne" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "行番号を表示" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "줄 번호 표시" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "显示行号" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "顯示行號" } }
       }
     },
     "appearance.markdown_default" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Standardansicht für Markdown" } },
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Default Markdown View" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Markdown 默认视图" } }
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Vista predeterminada de Markdown" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Affichage Markdown par défaut" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "Markdown のデフォルト表示" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "Markdown 기본 보기" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Markdown 默认视图" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "Markdown 預設檢視" } }
       }
     },
     "appearance.markdown_mode.rendered" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Gerendert" } },
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Rendered" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "渲染排版" } }
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Renderizado" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Rendu" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "レンダリング" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "렌더링 보기" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "渲染排版" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "渲染排版" } }
       }
     },
     "appearance.markdown_mode.source" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Quelltext" } },
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Highlighted Source" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "源码高亮" } }
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Código fuente" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Code source" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "ソースコード" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "소스 하이라이트" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "源码高亮" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "原始碼高亮" } }
       }
     },
     "appearance.section.markdown_and_limits" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Markdown & Schutz bei großen Dateien" } },
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Markdown & Large File Protection" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Markdown 与大文件保护" } }
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Markdown y protección para archivos grandes" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Markdown et protection des fichiers volumineux" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "Markdown と大容量ファイル保護" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "Markdown 및 대용량 파일 보호" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Markdown 与大文件保护" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "Markdown 與大型檔案保護" } }
       }
     },
     "appearance.section.theme" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Farbschema" } },
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Color Theme" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "配色主题" } }
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Tema de color" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Thème de couleur" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "カラーテーマ" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "색상 테마" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "配色主题" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "配色主題" } }
       }
     },
     "appearance.section.typography" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Typografie & Darstellung" } },
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Typography & Layout" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "字体与排版" } }
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Tipografía y diseño" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Typographie et affichage" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "フォントとレイアウト" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "글꼴 및 레이아웃" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "字体与排版" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "字體與排版" } }
       }
     },
     "appearance.tab_width" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Tabulatorbreite" } },
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Tab Width" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Tab 缩进宽度" } }
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Ancho de tabulación" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Largeur de tabulation" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "タブ幅" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "탭 너비" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Tab 缩进宽度" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "Tab 縮排寬度" } }
       }
     },
     "appearance.truncation.512kb_default" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "512 KB (Empfohlen)" } },
         "en" : { "stringUnit" : { "state" : "translated", "value" : "512 KB (Recommended)" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "512 KB（推荐默认）" } }
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "512 KB (Recomendado)" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "512 KB (Recommandé)" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "512 KB（推奨）" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "512 KB (권장)" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "512 KB（推荐默认）" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "512 KB（建議預設）" } }
       }
     },
     "appearance.truncation.footer" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "DevLook liest bei großen Dateien nur den Anfang als Stream ein, um sicher unter dem ~100-MB-Speicherlimit von macOS Quick Look zu bleiben und Abstürze zu verhindern." } },
         "en" : { "stringUnit" : { "state" : "translated", "value" : "DevLook streams only the beginning of large files to stay well below macOS Quick Look's ~100 MB memory limit and prevent crashes." } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "DevLook 仅流式读取文件头部，避免超大日志或数据文件触发 macOS 快速查看约 100 MB 内存红线而闪退。" } }
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "DevLook lee en flujo solo el inicio de los archivos grandes para mantenerse muy por debajo del límite de memoria de ~100 MB de Vista Rápida en macOS y evitar cierres inesperados." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "DevLook lit uniquement le début des fichiers volumineux en flux continu afin de rester bien en dessous de la limite mémoire (~100 Mo) de Coup d’œil sous macOS." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "DevLook は大容量ファイルの先頭のみをストリーミング読み込みし、macOS クイックルックの約 100 MB メモリ上限によるクラッシュを防ぎます。" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "DevLook은 대용량 파일의 앞부분만 스트리밍으로 읽어 macOS 훑어보기(Quick Look)의 약 100 MB 메모리 제한 초과로 인한 충돌을 방지합니다." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "DevLook 仅流式读取文件头部，避免超大日志或数据文件触发 macOS 快速查看约 100 MB 内存红线而闪退。" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "DevLook 僅串流讀取檔案開頭，避免超大型日誌或資料檔觸發 macOS 快速查看約 100 MB 記憶體上限而閃退。" } }
       }
     },
     "appearance.truncation_limit" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Vorschaulimit für große Dateien" } },
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Large File Truncation Limit" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "大文件截断预览阈值" } }
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Límite de lectura para archivos grandes" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Limite de troncature des gros fichiers" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "大容量ファイルの読み込み上限" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "대용량 파일 미리보기 한도" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "大文件截断预览阈值" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "大型檔案截斷預覽上限" } }
       }
     },
     "appearance.word_wrap" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Automatischer Zeilenumbruch" } },
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Soft Word Wrap" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "自动折行" } }
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Ajuste automático de línea" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Retour automatique à la ligne" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "行の折り返し" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "자동 줄바꿈" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "自动折行" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "自動換行" } }
       }
     },
     "nav.appearance" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Erscheinungsbild" } },
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Appearance" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "外观" } }
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Apariencia" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Apparence" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "外観" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "모양" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "外观" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "外觀" } }
       }
     },
     "nav.playground" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Vorschau" } },
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Preview" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "测试预览" } }
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Vista previa" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Aperçu" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "テストプレビュー" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "테스트 미리보기" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "测试预览" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "測試預覽" } }
       }
     },
     "nav.rules" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Regeln" } },
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Rules" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "规则" } }
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Reglas" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Règles" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "ルール" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "규칙" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "规则" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "規則" } }
       }
     },
     "playground.binary_or_skipped.title" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Binär- oder Nicht-Textdatei übersprungen" } },
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Binary or Non-Text File Skipped" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已跳过二进制或非文本文件" } }
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Archivo binario o no textual omitido" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Fichier binaire ou non textuel ignoré" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "バイナリまたは非テキストファイルをスキップしました" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "바이너리 또는 비텍스트 파일 건너뜀" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已跳过二进制或非文本文件" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "已略過二進位或非文字檔案" } }
       }
     },
     "playground.choose_file" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Datei auswählen…" } },
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Choose File…" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "选择文件…" } }
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Elegir archivo…" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Choisir un fichier…" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "ファイルを選択…" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "파일 선택…" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "选择文件…" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "選擇檔案…" } }
       }
     },
     "playground.drop_overlay" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Datei hier ablegen, um Vorschau & UTI-Erkennung zu testen" } },
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Drop any file to test DevLook preview & UTI detection" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "松开鼠标以测试预览效果与系统 UTI 识别" } }
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Suelta cualquier archivo para probar la vista previa y detección de UTI" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Déposez un fichier pour tester l’aperçu et la détection UTI" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "ファイルをドロップしてプレビューと UTI 判定をテスト" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "파일을 여기에 놓아 미리보기 및 UTI 감지를 테스트하세요" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "松开鼠标以测试预览效果与系统 UTI 识别" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "放開滑鼠以測試預覽效果與系統 UTI 辨識" } }
       }
     },
     "playground.footer_drop_hint" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Ziehe eine beliebige Datei in dieses Fenster, um Syntaxhervorhebung, entfernte Suffixe und macOS-UTI zu prüfen." } },
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Drag any file into this window to preview its highlighting, stripped suffix, and macOS UTI." } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "将任意文件拖入窗口即可实时测试高亮效果、外壳剥离结果与系统 UTI。" } }
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Arrastra cualquier archivo a esta ventana para probar el resaltado, los sufijos eliminados y el UTI de macOS." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Glissez n’importe quel fichier dans cette fenêtre pour tester la coloration, les suffixes retirés et l’UTI macOS." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "任意のファイルをウィンドウにドラッグして、ハイライト・外殻拡張子の除去・macOS UTI を確認できます。" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "파일을 이 창으로 드래그하여 구문 강조, 제거된 외피 확장자 및 macOS UTI를 실시간으로 확인하세요." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "将任意文件拖入窗口即可实时测试高亮效果、外壳剥离结果与系统 UTI。" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "將任意檔案拖入視窗即可即時測試語法高亮、外殼剝離結果與系統 UTI。" } }
       }
     },
     "rules.add_button" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Hinzufügen" } },
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Add" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "添加" } }
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Añadir" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Ajouter" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "追加" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "추가" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "添加" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "新增" } }
       }
     },
     "rules.copied_qlmanage" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Befehl kopiert" } },
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Copied Command" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已复制命令" } }
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Comando copiado" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Commande copiée" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "コピーしました" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "명령어 복사됨" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已复制命令" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "已複製指令" } }
       }
     },
     "rules.copy_qlmanage" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "qlmanage -r kopieren" } },
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Copy qlmanage -r" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "复制缓存刷新命令 (qlmanage -r)" } }
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Copiar qlmanage -r" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Copier qlmanage -r" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "キャッシュ更新コマンドをコピー (qlmanage -r)" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "캐시 초기화 명령어 복사 (qlmanage -r)" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "复制缓存刷新命令 (qlmanage -r)" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "複製快取重整指令 (qlmanage -r)" } }
       }
     },
     "rules.custom.empty_hint" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Gängiger Quellcode, YAML/JSON/TOML sowie Dateien ohne Endung (Dockerfile, Makefile, .env) werden automatisch erkannt. Eigene Zuordnungen sind nur für spezielle Dateinamen nötig." } },
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Common code, YAML/JSON/TOML, and extensionless files (Dockerfile, Makefile, .env) work automatically out of the box. Add custom mappings here only when needed." } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "常见源码、YAML/JSON/TOML 与无后缀开发文件（Dockerfile、Makefile、.env 等）均已开箱即用，仅在有个人特殊后缀需求时按需添加。" } }
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "El código habitual, YAML/JSON/TOML y los archivos sin extensión (Dockerfile, Makefile, .env) funcionan automáticamente. Añade reglas personalizadas aquí solo cuando lo necesites." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Le code courant, YAML/JSON/TOML et les fichiers sans extension (Dockerfile, Makefile, .env) sont reconnus automatiquement. Ajoutez ici vos propres associations uniquement si nécessaire." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "一般的なコード、YAML/JSON/TOML、拡張子なしファイル（Dockerfile、Makefile、.env など）は標準で自動認識されます。独自の拡張子がある場合のみ追加してください。" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "일반적인 소스 코드, YAML/JSON/TOML 및 확장자 없는 파일(Dockerfile, Makefile, .env 등)은 기본으로 자동 인식됩니다. 특수한 확장자가 있을 때만 추가하세요." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "常见源码、YAML/JSON/TOML 与无后缀开发文件（Dockerfile、Makefile、.env 等）均已开箱即用，仅在有个人特殊后缀需求时按需添加。" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "常見原始碼、YAML/JSON/TOML 與無副檔名開發檔（Dockerfile、Makefile、.env 等）皆已開箱即用，僅在有特殊副檔名需求時按需新增。" } }
       }
     },
     "rules.custom.language_picker" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Sprache" } },
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Language" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "目标语言" } }
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Lenguaje" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Langage" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "対象言語" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "대상 언어" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "目标语言" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "目標語言" } }
       }
     },
     "rules.custom.pattern_placeholder" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Endung oder Dateiname (z. B. .myconf oder Jenkinsfile)" } },
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Extension or filename (e.g. .myconf or Jenkinsfile)" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "输入后缀或完整文件名（如 .myconf 或 Jenkinsfile）" } }
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Extensión o nombre de archivo (ej. .myconf o Jenkinsfile)" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Extension ou nom de fichier (ex. .myconf ou Jenkinsfile)" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "拡張子またはファイル名（例: .myconf / Jenkinsfile）" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "확장자 또는 파일 이름 (예: .myconf 또는 Jenkinsfile)" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "输入后缀或完整文件名（如 .myconf 或 Jenkinsfile）" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "輸入副檔名或完整檔名（如 .myconf 或 Jenkinsfile）" } }
       }
     },
     "rules.dual_ext.description" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "DevLook enthält zwei separate Quick Look-Erweiterungen — „Code & Konfigurationsdateien“ und „Markdown-Vorschau“. Wenn eine andere Markdown-App .md-Vorschauen übernehmen soll, deaktiviere einfach nur die Markdown-Erweiterung von DevLook in den Systemeinstellungen." } },
         "en" : { "stringUnit" : { "state" : "translated", "value" : "DevLook ships two separate Quick Look extensions — Code & Dotfiles and Markdown. If you prefer another Markdown app (such as Typora or iA Writer) for .md previews, disable only DevLook's Markdown extension in System Settings." } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "DevLook 内置「代码与配置文件」与「Markdown 预览」两个独立扩展开关。若你的电脑安装了其他自带预览扩展的 Markdown 软件，只需在系统设置中单独关闭 DevLook 的 Markdown 扩展即可，互不干扰。" } }
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "DevLook incluye dos extensiones independientes de Vista Rápida: Código y archivos de configuración, y Markdown. Si prefieres otra app para previsualizar .md, desactiva únicamente la extensión Markdown de DevLook en Ajustes del Sistema." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "DevLook intègre deux extensions Coup d’œil indépendantes : Code et fichiers de configuration, et Markdown. Si vous préférez une autre application pour les fichiers .md, désactivez uniquement l’extension Markdown de DevLook dans les Réglages Système." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "DevLook は「コードと設定ファイル」と「Markdown プレビュー」の 2 つの独立した機能拡張を搭載しています。他の Markdown アプリのプレビューを使いたい場合は、システム設定で DevLook の Markdown 機能拡張のみをオフにできます。" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "DevLook은 ‘코드 및 설정 파일’과 ‘Markdown 미리보기’ 두 개의 독립된 확장 프로그램을 제공합니다. 다른 Markdown 앱의 미리보기를 사용하려면 시스템 설정에서 DevLook의 Markdown 확장 프로그램만 끄면 됩니다." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "DevLook 内置「代码与配置文件」与「Markdown 预览」两个独立扩展开关。若你的电脑安装了其他自带预览扩展的 Markdown 软件，只需在系统设置中单独关闭 DevLook 的 Markdown 扩展即可，互不干扰。" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "DevLook 內建「程式碼與設定檔」與「Markdown 預覽」兩個獨立延伸功能開關。若你的電腦安裝了其他自帶預覽延伸功能的 Markdown 軟體，只需在系統設定中單獨關閉 DevLook 的 Markdown 延伸功能即可，互不干擾。" } }
       }
     },
     "rules.ignored.empty_hint" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Hier eingetragene Endungen (z. B. .csv oder .log) werden von DevLook übersprungen und mit der integrierten macOS-Vorschau geöffnet. Hinweis: Um Formate an Drittanbieter-Erweiterungen zu übergeben, deaktiviere die jeweilige Erweiterung in den Systemeinstellungen." } },
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Extensions added here (e.g. .csv or .log) will be skipped by DevLook and fall back to macOS's built-in Quick Look preview. Note: to hand .md over to another third-party Quick Look app, toggle off DevLook — Markdown in System Settings." } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "加入此处的后缀（如 .csv、.log）将由 DevLook 主动跳过并退回 macOS 系统自带预览。注：若要将格式让位给其他第三方软件的预览扩展，请在系统设置中关闭对应扩展开关。" } }
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Las extensiones añadidas aquí (ej. .csv o .log) serán omitidas por DevLook y usarán la Vista Rápida integrada de macOS. Nota: para ceder .md a otra app de terceros, desactiva DevLook — Markdown en Ajustes del Sistema." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Les extensions ajoutées ici (ex. .csv ou .log) seront ignorées par DevLook et utiliseront l’aperçu natif de macOS. Remarque : pour confier .md à une autre application tierce, désactivez DevLook — Aperçu Markdown dans les Réglages Système." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "ここに追加した拡張子（.csv や .log など）は DevLook でスキップされ、macOS 標準のクイックルック表示に戻ります。注：他社製アプリの拡張機能に譲る場合は、システム設定で該当する機能拡張をオフにしてください。" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "여기에 추가된 확장자(예: .csv, .log)는 DevLook에서 건너뛰고 macOS 기본 미리보기로 표시됩니다. 참고: 다른 서드파티 미리보기 앱에 양보하려면 시스템 설정에서 해당 확장 프로그램을 끄세요." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "加入此处的后缀（如 .csv、.log）将由 DevLook 主动跳过并退回 macOS 系统自带预览。注：若要将格式让位给其他第三方软件的预览扩展，请在系统设置中关闭对应扩展开关。" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "加入此處的副檔名（如 .csv、.log）將由 DevLook 主動略過並退回 macOS 系統內建預覽。註：若要將格式讓位給其他第三方軟體的預覽延伸功能，請在系統設定中關閉對應延伸功能開關。" } }
       }
     },
     "rules.ignored.placeholder" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Endung überspringen (z. B. .csv)" } },
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Skip suffix (e.g. .csv or .log)" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "不接管的后缀（如 .csv 或 .log）" } }
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Omitir sufijo (ej. .csv o .log)" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Ignorer le suffixe (ex. .csv ou .log)" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "除外する拡張子（例: .csv / .log）" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "제외할 확장자 (예: .csv 또는 .log)" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "不接管的后缀（如 .csv 或 .log）" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "不接管的副檔名（如 .csv 或 .log）" } }
       }
     },
     "rules.open_system_extensions" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Quick Look-Erweiterungseinstellungen öffnen…" } },
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Open Quick Look Extension Settings…" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "打开系统「快速查看」扩展设置…" } }
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Abrir ajustes de extensiones de Vista Rápida…" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Ouvrir les réglages des extensions Coup d’œil…" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "システムの「クイックルック」機能拡張設定を開く…" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "시스템 ‘훑어보기(Quick Look)’ 확장 프로그램 설정 열기…" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "打开系统「快速查看」扩展设置…" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "打開系統「快速查看」延伸功能設定…" } }
       }
     },
     "rules.section.custom_mappings" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Eigene Dateinamen- & Endungsregeln" } },
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Custom Filename & Extension Rules" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "自定义后缀与文件名映射" } }
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Reglas personalizadas de nombres y extensiones" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Règles personnalisées de noms et d’extensions" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "カスタム拡張子・ファイル名マッピング" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "사용자 지정 확장자 및 파일 이름 규칙" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "自定义后缀与文件名映射" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "自訂副檔名與檔名對應" } }
       }
     },
     "rules.section.extensions" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Quick Look-Erweiterungen" } },
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Quick Look Extensions" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "系统快速查看扩展" } }
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Extensiones de Vista Rápida" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Extensions Coup d’œil" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "クイックルック機能拡張" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "훑어보기(Quick Look) 확장 프로그램" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "系统快速查看扩展" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "系統快速查看延伸功能" } }
       }
     },
     "rules.section.ignored_extensions" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Ignorierte Endungen (macOS-Standardvorschau verwenden)" } },
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Ignored Extensions (Fall Back to macOS Default)" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "忽略后缀（退回 macOS 系统自带预览）" } }
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Extensiones ignoradas (usar vista previa nativa de macOS)" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Extensions ignorées (revenir à l’aperçu natif macOS)" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "除外する拡張子（macOS 標準プレビューを使用）" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "제외할 확장자 (macOS 기본 미리보기 사용)" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "忽略后缀（退回 macOS 系统自带预览）" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "忽略副檔名（退回 macOS 系統內建預覽）" } }
       }
     },
     "rules.section.wrapper_stripping" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Mehrteilige Wrapper-Endungen automatisch entfernen" } },
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Multi-Dot Wrapper Extension Stripping" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "多段外壳后缀自动剥离" } }
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Eliminación automática de sufijos envolventes" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Suppression automatique des suffixes enveloppants" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "多重ドット外殻拡張子の自動除去" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "다중 점 외피 확장자 자동 제거" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "多段外壳后缀自动剥离" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "多段外殼副檔名自動剝離" } }
       }
     },
     "rules.system_limits.footer" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Intelligente .ts / .mts-Unterstützung: DevLook prüft den Dateiheader von MPEG-2-TS-Dateien — UTF-8-TypeScript-Code wird mit Syntaxhervorhebung angezeigt, echte MPEG-TS-Videostreams werden nativ über AVPlayerView abgespielt." } },
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Smart .ts / .mts support: DevLook claims MPEG-2 TS UTIs and inspects file headers — UTF-8 TypeScript files are syntax-highlighted, while real MPEG-TS video streams automatically play via native AVPlayerView." } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "智能 .ts / .mts 双模支持：DevLook 已接管系统 MPEG-2 TS 类型并嗅探文件头——遇到 UTF-8 文本按 TypeScript 代码高亮，遇到真实 .ts / .mts 视频流自动切换系统原生 AVPlayerView 播放。" } }
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Soporte inteligente para .ts / .mts: DevLook inspecciona la cabecera de los archivos MPEG-2 TS — el código TypeScript en UTF-8 se muestra con resaltado de sintaxis y los flujos de vídeo MPEG-TS reales se reproducen con AVPlayerView nativo." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Prise en charge intelligente de .ts / .mts : DevLook inspecte l’en-tête des fichiers MPEG-2 TS — le code TypeScript UTF-8 est coloré, tandis que les vrais flux vidéo MPEG-TS sont lus via le lecteur natif AVPlayerView." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "スマート .ts / .mts 対応：DevLook は MPEG-2 TS 型を受け持ちファイル先頭を判定します。UTF-8 の TypeScript コードは構文ハイライトし、本物の MPEG-TS 動画ストリームはネイティブ AVPlayerView で自動再生します。" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "스마트 .ts / .mts 이중 모드 지원: DevLook이 MPEG-2 TS 유형의 파일 헤더를 검사하여 UTF-8 TypeScript 코드는 구문 강조로 표시하고, 실제 MPEG-TS 비디오 스트림은 네이티브 AVPlayerView로 자동 재생합니다." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "智能 .ts / .mts 双模支持：DevLook 已接管系统 MPEG-2 TS 类型并嗅探文件头——遇到 UTF-8 文本按 TypeScript 代码高亮，遇到真实 .ts / .mts 视频流自动切换系统原生 AVPlayerView 播放。" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "智慧 .ts / .mts 雙模支援：DevLook 已接管系統 MPEG-2 TS 類型並嗅探檔頭——遇到 UTF-8 文字按 TypeScript 程式碼高亮，遇到真實 .ts / .mts 視訊串流自動切換系統原生 AVPlayerView 播放。" } }
       }
     },
     "rules.wrapper.add_placeholder" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Suffix hinzufügen (z. B. .staging)" } },
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Add suffix (e.g. .staging)" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "新增外壳后缀（如 .staging）" } }
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Añadir sufijo (ej. .staging)" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Ajouter un suffixe (ex. .staging)" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "接尾辞を追加（例: .staging）" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "접미사 추가 (예: .staging)" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "新增外壳后缀（如 .staging）" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "新增外殼副檔名（如 .staging）" } }
       }
     },
     "rules.wrapper.examples" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Beispiele: config.json.example → JSON · abc.txt.bak → Klartext · Dockerfile.sample → Dockerfile (inkl. Binär-Header-Prüfung)" } },
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Examples: config.json.example → JSON · abc.txt.bak → Plain Text · Dockerfile.sample → Dockerfile (with binary header check)" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "示例：config.json.example → JSON · abc.txt.bak → 纯文本 · Dockerfile.sample → Dockerfile（自动检测文件头拦截二进制备份）" } }
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Ejemplos: config.json.example → JSON · abc.txt.bak → Texto plano · Dockerfile.sample → Dockerfile (con verificación de cabecera binaria)" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Exemples : config.json.example → JSON · abc.txt.bak → Texte brut · Dockerfile.sample → Dockerfile (avec détection d’en-tête binaire)" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "例：config.json.example → JSON · abc.txt.bak → プレーンテキスト · Dockerfile.sample → Dockerfile（バイナリ先頭検査付き）" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "예시: config.json.example → JSON · abc.txt.bak → 일반 텍스트 · Dockerfile.sample → Dockerfile (바이너리 헤더 검사 포함)" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "示例：config.json.example → JSON · abc.txt.bak → 纯文本 · Dockerfile.sample → Dockerfile（自动检测文件头拦截二进制备份）" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "範例：config.json.example → JSON · abc.txt.bak → 純文字 · Dockerfile.sample → Dockerfile（自動檢測檔頭攔截二進位備份檔）" } }
       }
     },
     "rules.wrapper.reset_defaults" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Standard wiederherstellen" } },
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Restore Defaults" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "恢复默认清单" } }
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Restaurar valores predeterminados" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Rétablir les valeurs par défaut" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "デフォルトに戻す" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "기본값 복원" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "恢复默认清单" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "恢復預設清單" } }
       }
     },
     "rules.wrapper.toggle" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Äußere Wrapper-Suffixe entfernen und nach innerem Format hervorheben" } },
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Strip outer wrapper suffixes and highlight by inner format" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "自动剥离末尾外壳后缀，按前一段真实格式高亮" } }
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Eliminar sufijos envolventes externos y resaltar según el formato interno" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Retirer les suffixes externes et colorer selon le format interne" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "末尾の外殻拡張子を除去して内側の本来の形式でハイライト" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "바깥쪽 외피 확장자를 제거하고 실제 내부 형식에 맞춰 구문 강조" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "自动剥离末尾外壳后缀，按前一段真实格式高亮" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "自動剝離末尾外殼副檔名，按前一段真實格式語法高亮" } }
       }
     },
     "sidebar.dual_ext_hint" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Separate Erweiterungen für Code & Markdown" } },
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Independent Code & Markdown Quick Look extensions" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "内置独立「代码」与「Markdown」双扩展" } }
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Extensiones independientes de Código y Markdown" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Extensions Coup d’œil Code et Markdown séparées" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "「コード」と「Markdown」の独立した 2 拡張機能" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "독립된 ‘코드’ 및 ‘Markdown’ 이중 확장" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "内置独立「代码」与「Markdown」双扩展" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "內建獨立「程式碼」與「Markdown」雙延伸功能" } }
       }
     },
     "theme.system" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "System (Auto)" } },
         "en" : { "stringUnit" : { "state" : "translated", "value" : "System (Auto)" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "跟随系统" } }
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Sistema (Auto)" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Système (Auto)" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "システム（自動）" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "시스템 (자동)" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "跟随系统" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "跟隨系統" } }
       }
     },
     "toolbar.open_ql_settings" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Quick Look-Erweiterungen" } },
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Quick Look Extensions" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "快速查看扩展设置" } }
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Extensiones de Vista Rápida" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Extensions Coup d’œil" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "クイックルック機能拡張" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "훑어보기 확장 프로그램" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "快速查看扩展设置" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "快速查看延伸功能設定" } }
       }
     },
     "toolbar.open_ql_settings.help" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "macOS-Einstellungen für Quick Look-Erweiterungen öffnen" } },
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Open macOS Quick Look extension settings" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "打开 macOS 系统「快速查看」扩展开关页面" } }
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Abrir los ajustes de extensiones de Vista Rápida de macOS" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Ouvrir les réglages des extensions Coup d’œil de macOS" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "macOS の「クイックルック」機能拡張設定を開きます" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "macOS ‘훑어보기(Quick Look)’ 확장 프로그램 설정 열기" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "打开 macOS 系统「快速查看」扩展开关页面" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "打開 macOS 系統「快速查看」延伸功能開關頁面" } }
       }
     }
   },

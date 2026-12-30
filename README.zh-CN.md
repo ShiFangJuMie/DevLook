@@ -9,7 +9,7 @@
     <img src="https://img.shields.io/badge/Platform-macOS%2015.0%2B-000000?logo=apple&logoColor=white" alt="macOS 15.0+" />
     <img src="https://img.shields.io/badge/Swift-6.0-F05138?logo=swift&logoColor=white" alt="Swift 6.0" />
     <img src="https://img.shields.io/badge/Syntax-Tree--sitter-10B981" alt="Tree-sitter" />
-    <img src="https://img.shields.io/badge/i18n-English%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-6366F1" alt="中英双语" />
+    <img src="https://img.shields.io/badge/i18n-8%20%E8%AF%AD%E7%A7%8D%E5%9B%BD%E9%99%85%E5%8C%96-6366F1" alt="8 语种国际化" />
     <img src="https://img.shields.io/badge/License-MIT-F43F5E" alt="MIT License" />
   </p>
 </div>
@@ -62,8 +62,8 @@ macOS 默认将 `.ts` 和 `.mts` 归类为 `public.mpeg-2-transport-stream` 与 
 - 通过 `FileHandle` 以 64 KB 分块仅流式读取大文件头部（支持 **256 KB / 默认 512 KB / 1 MB / 2 MB** 可调截断阈值），从根源上避免超大日志撑爆 Quick Look 约 100 MB 的进程内存上限。
 - 自动识别 **UTF-8**（含 BOM / 无 BOM）、**UTF-16 LE/BE**、**Windows-1252** 与 **ISO-8859-1** 编码，并在截断边界自动修剪不完整的多字节 UTF-8 序列，确保中文与 Emoji 在截断处绝不出现半个乱码字符。
 
-### 6. 克制清爽的 SwiftUI 主程序 + 原生中英双语界面
-秉持「做减法」设计理念，通过 Xcode String Catalogs（`.xcstrings`）原生支持 **简体中文（`zh-Hans`）** 与 **English（`en`）**：
+### 6. 克制清爽的 SwiftUI 主程序 + 原生全球 8 语种界面
+秉持「做减法」设计理念，通过 Xcode String Catalogs（`.xcstrings`）原生支持 **全球 8 语种**（`简体中文`、`繁體中文`、`English`、`日本語`、`한국어`、`Deutsch`、`Français`、`Español`）：
 - **外观（Appearance）**：内置 6 款配色主题（`跟随系统`、`GitHub Light`、`GitHub Dark`、`Nord`、`Dracula`、`Solarized Light`）、4 套等宽字体栈（`SF Mono`、`Menlo`、`JetBrains Mono`、`Fira Code`）、字号调节（`11–20 pt`）、行号显示、自动折行、Tab 缩进宽度（`2 / 4 / 8`）、Markdown 默认视图以及大文件截断阈值。
 - **规则（Rules）**：一键跳转系统「快速查看」扩展设置与复制 `qlmanage -r` 缓存刷新命令；按需勾选或新增多段外壳后缀；自定义后缀/文件名到目标语言的映射（如 `.myconf → YAML`、`Jenkinsfile → Code`）；配置忽略后缀列表（如将 `.csv` 退回 macOS 系统原生表格预览）。
 - **测试预览（Preview）**：内置多种典型样例预设，并支持从访达直接拖入任意文件，实时诊断语法高亮效果、外壳剥离链路、系统 UTI 识别结果、文件大小与字符编码。

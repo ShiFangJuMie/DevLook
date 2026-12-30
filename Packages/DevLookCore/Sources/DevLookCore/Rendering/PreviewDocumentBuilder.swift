@@ -72,17 +72,52 @@ public struct PreviewPayload: Equatable, Sendable {
     }
 }
 
-public enum PreviewLocale: String, Sendable {
+public enum PreviewLocale: String, CaseIterable, Equatable, Sendable {
     case english = "en"
     case simplifiedChinese = "zh-Hans"
+    case traditionalChinese = "zh-Hant"
+    case japanese = "ja"
+    case korean = "ko"
+    case german = "de"
+    case french = "fr"
+    case spanish = "es"
 
     public static func current() -> PreviewLocale {
-        for lang in Locale.preferredLanguages {
-            if lang.lowercased().hasPrefix("zh") {
-                return .simplifiedChinese
-            }
-            if lang.lowercased().hasPrefix("en") {
+        resolve(preferredLanguages: Locale.preferredLanguages)
+    }
+
+    public static func resolve(preferredLanguages: [String]) -> PreviewLocale {
+        for rawTag in preferredLanguages {
+            let tag = rawTag
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+                .lowercased()
+                .replacingOccurrences(of: "_", with: "-")
+            guard !tag.isEmpty else { continue }
+
+            let parts = tag.split(separator: "-").map(String.init)
+            guard let primary = parts.first else { continue }
+
+            switch primary {
+            case "zh":
+                let isTraditional = parts.contains("hant")
+                    || parts.contains("tw")
+                    || parts.contains("hk")
+                    || parts.contains("mo")
+                return isTraditional ? .traditionalChinese : .simplifiedChinese
+            case "en":
                 return .english
+            case "ja":
+                return .japanese
+            case "ko":
+                return .korean
+            case "de":
+                return .german
+            case "fr":
+                return .french
+            case "es":
+                return .spanish
+            default:
+                continue
             }
         }
         return .english
@@ -211,7 +246,7 @@ public enum PreviewDocumentBuilder {
             let renderedActive = defaultMarkdownView == "rendered" ? " active" : ""
             let sourceActive = defaultMarkdownView == "source" ? " active" : ""
             toggleSegmentHTML = """
-            <div class="mode-switch" role="tablist" aria-label="Markdown view mode">
+            <div class="mode-switch" role="tablist" aria-label="\(HTMLTextEscaper.escape(strings.markdownViewModeAriaLabel))">
               <button type="button" id="btn-rendered" class="seg-btn\(renderedActive)" onclick="setMode('rendered')">\(HTMLTextEscaper.escape(strings.renderedTab))</button>
               <button type="button" id="btn-source" class="seg-btn\(sourceActive)" onclick="setMode('source')">\(HTMLTextEscaper.escape(strings.sourceTab))</button>
             </div>
@@ -271,7 +306,7 @@ public enum PreviewDocumentBuilder {
           padding: 0;
           background: var(--bg);
           color: var(--fg);
-          font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+          font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "PingFang TC", "Hiragino Sans", "Apple SD Gothic Neo", sans-serif;
           -webkit-font-smoothing: antialiased;
         }
         .topbar {
@@ -695,40 +730,132 @@ public enum PreviewDocumentBuilder {
 private struct LocalizedBarStrings {
     let locale: PreviewLocale
 
+    var markdownViewModeAriaLabel: String {
+        switch locale {
+        case .english: return "Markdown view mode"
+        case .simplifiedChinese: return "Markdown 视图模式"
+        case .traditionalChinese: return "Markdown 檢視模式"
+        case .japanese: return "Markdown 表示モード"
+        case .korean: return "Markdown 보기 모드"
+        case .german: return "Markdown-Ansichtsmodus"
+        case .french: return "Mode d’affichage Markdown"
+        case .spanish: return "Modo de vista Markdown"
+        }
+    }
+
     var renderedTab: String {
-        locale == .simplifiedChinese ? "渲染" : "Rendered"
+        switch locale {
+        case .english: return "Rendered"
+        case .simplifiedChinese: return "渲染"
+        case .traditionalChinese: return "渲染"
+        case .japanese: return "プレビュー"
+        case .korean: return "렌더링"
+        case .german: return "Gerendert"
+        case .french: return "Rendu"
+        case .spanish: return "Vista"
+        }
     }
 
     var sourceTab: String {
-        locale == .simplifiedChinese ? "源码" : "Source"
+        switch locale {
+        case .english: return "Source"
+        case .simplifiedChinese: return "源码"
+        case .traditionalChinese: return "原始碼"
+        case .japanese: return "ソース"
+        case .korean: return "소스"
+        case .german: return "Quelltext"
+        case .french: return "Source"
+        case .spanish: return "Código"
+        }
     }
 
     var copyButton: String {
-        locale == .simplifiedChinese ? "复制" : "Copy"
+        switch locale {
+        case .english: return "Copy"
+        case .simplifiedChinese: return "复制"
+        case .traditionalChinese: return "複製"
+        case .japanese: return "コピー"
+        case .korean: return "복사"
+        case .german: return "Kopieren"
+        case .french: return "Copier"
+        case .spanish: return "Copiar"
+        }
     }
 
     var wrapButton: String {
-        locale == .simplifiedChinese ? "折行" : "Wrap"
+        switch locale {
+        case .english: return "Wrap"
+        case .simplifiedChinese: return "折行"
+        case .traditionalChinese: return "換行"
+        case .japanese: return "折り返し"
+        case .korean: return "줄바꿈"
+        case .german: return "Umbruch"
+        case .french: return "Retour ligne"
+        case .spanish: return "Ajuste"
+        }
     }
 
     var copiedFeedback: String {
-        locale == .simplifiedChinese ? "已复制" : "Copied"
+        switch locale {
+        case .english: return "Copied"
+        case .simplifiedChinese: return "已复制"
+        case .traditionalChinese: return "已複製"
+        case .japanese: return "コピー済み"
+        case .korean: return "복사됨"
+        case .german: return "Kopiert"
+        case .french: return "Copié"
+        case .spanish: return "Copiado"
+        }
     }
 
     var emptyFile: String {
-        locale == .simplifiedChinese ? "空文件（0 字节）" : "Empty file (0 bytes)"
+        switch locale {
+        case .english: return "Empty file (0 bytes)"
+        case .simplifiedChinese: return "空文件（0 字节）"
+        case .traditionalChinese: return "空檔案（0 位元組）"
+        case .japanese: return "空のファイル（0 バイト）"
+        case .korean: return "빈 파일 (0 바이트)"
+        case .german: return "Leere Datei (0 Byte)"
+        case .french: return "Fichier vide (0 octet)"
+        case .spanish: return "Archivo vacío (0 bytes)"
+        }
     }
 
     func linesCount(_ count: Int) -> String {
-        locale == .simplifiedChinese ? "\(count) 行" : "\(count) lines"
+        switch locale {
+        case .english:
+            return count == 1 ? "1 line" : "\(count) lines"
+        case .simplifiedChinese, .traditionalChinese, .japanese:
+            return "\(count) 行"
+        case .korean:
+            return "\(count)줄"
+        case .german:
+            return count == 1 ? "1 Zeile" : "\(count) Zeilen"
+        case .french:
+            return count <= 1 ? "\(count) ligne" : "\(count) lignes"
+        case .spanish:
+            return count == 1 ? "1 línea" : "\(count) líneas"
+        }
     }
 
     func truncatedNotice(total: String, shown: String) -> String {
         switch locale {
-        case .simplifiedChinese:
-            return "文件较大（共 \(total)），为保护快速查看内存已截断预览前 \(shown)"
         case .english:
             return "Large file (\(total)) — preview truncated to first \(shown) to stay within Quick Look memory limits"
+        case .simplifiedChinese:
+            return "文件较大（共 \(total)），为保护快速查看内存已截断预览前 \(shown)"
+        case .traditionalChinese:
+            return "檔案較大（共 \(total)），為保護快速查看記憶體已截斷預覽前 \(shown)"
+        case .japanese:
+            return "大容量ファイル（合計 \(total)）— クイックルックのメモリ上限を保護するため先頭 \(shown) のみ表示しています"
+        case .korean:
+            return "대용량 파일(\(total)) — 훑어보기 메모리 제한 보호를 위해 앞부분 \(shown)까지만 미리보기로 표시합니다"
+        case .german:
+            return "Große Datei (\(total)) — Vorschau auf die ersten \(shown) gekürzt, um das Quick Look-Speicherlimit einzuhalten"
+        case .french:
+            return "Fichier volumineux (\(total)) — aperçu tronqué aux premiers \(shown) pour respecter la limite mémoire de Coup d’œil"
+        case .spanish:
+            return "Archivo grande (\(total)) — vista previa truncada a los primeros \(shown) para respetar el límite de memoria de Vista Rápida"
         }
     }
 }
