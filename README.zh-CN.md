@@ -3,7 +3,7 @@
   <h1>DevLook</h1>
   <p><strong>专为开发者打造的 macOS 15+ 原生「快速查看（Quick Look）」扩展</strong></p>
   <p>
-    <a href="./README.md"><strong>English</strong></a> · <strong>简体中文</strong>
+    <a href="./README.md">English</a> · <strong>简体中文</strong> · <a href="./README.zh-TW.md">繁體中文</a> · <a href="./README.ja.md">日本語</a> · <a href="./README.ko.md">한국어</a> · <a href="./README.de.md">Deutsch</a> · <a href="./README.fr.md">Français</a> · <a href="./README.es.md">Español</a>
   </p>
   <p>
     <img src="https://img.shields.io/badge/Platform-macOS%2015.0%2B-000000?logo=apple&logoColor=white" alt="macOS 15.0+" />
@@ -15,6 +15,37 @@
 </div>
 
 在访达（Finder）中按下 **空格键（Space）**，即可秒开预览 **各类编程语言源码**、**隐藏配置文件（Dotfiles）**（`.env`、`.zshrc`、`.cursorrules`）、**无后缀工程文件**（`Dockerfile`、`Makefile`、`Justfile`）、**多段外壳后缀配置**（`config.json.example`、`.env.local`、`abc.txt.bak`）以及 **GitHub 风格 Markdown 文档**——基于 macOS 现代沙盒应用扩展（`.appex`）、Tree-sitter 语法树高亮引擎与内存安全的流式分块读取器构建。
+
+---
+
+## 📸 界面预览
+
+<p align="center">
+  <img src="./docs/assets/screenshot-code-zh.png" width="100%" alt="DevLook 代码与多段外壳后缀高亮预览" />
+  <br />
+  <sub><strong>多段外壳后缀剥离与 Tree-sitter 语法高亮</strong> — 自动剥离外层模板/备份后缀（<code>.example → config.json</code>），内联一键折行 / 复制与系统 UTI 实时诊断</sub>
+</p>
+
+<p align="center">
+  <img src="./docs/assets/screenshot-markdown-zh.png" width="100%" alt="DevLook GFM Markdown 双模渲染预览" />
+  <br />
+  <sub><strong>GitHub 风格 Markdown 双模预览</strong> — 原生支持任务列表、表格、Tree-sitter 高亮代码块，以及顶栏 <strong>渲染 / 源码</strong> 即时切换</sub>
+</p>
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="./docs/assets/screenshot-appearance-zh.png" width="100%" alt="DevLook 外观设置" />
+      <br />
+      <sub><strong>外观设置</strong> — 6 套精选配色主题、等宽字体栈、排版参数与大文件流式截断保护</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="./docs/assets/screenshot-rules-zh.png" width="100%" alt="DevLook 规则设置" />
+      <br />
+      <sub><strong>规则设置</strong> — 双独立扩展快捷跳转、21 种多段外壳后缀勾选、自定义映射与忽略后缀</sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
@@ -36,8 +67,8 @@
 ### 1. 独立双扩展架构（代码与 Markdown 互不干扰）
 DevLook 内置两个相互独立的快速查看应用扩展（`.appex`），可在 **系统设置 → 通用 → 登录项与扩展 → 快速查看** 中分别开关：
 - **`DevLook — 代码与配置文件`（`Code & Dotfiles`）**：支持 150+ 种源码后缀、JSON/YAML/TOML 配置、Dotfiles、无后缀构建文件及多段外壳后缀文件的语法高亮。
-- **`DevLook — Markdown`**：支持 GitHub Flavored Markdown（表格、任务列表、引用块及基于 Tree-sitter 高亮的围栏代码块），并在快速查看弹窗顶部提供即时的 **「渲染排版 / 源码高亮」** 一键切换栏。
-  > 如果你的 Mac 已安装 Typora、iA Writer 等自带 Markdown 预览的软件，只需在系统设置中单独关闭 **`DevLook — Markdown`**，即可将 `.md` 无缝让位给其他软件，同时保留代码与配置文件高亮。
+- **`DevLook — Markdown 预览`**：支持 GitHub Flavored Markdown（表格、任务列表、引用块及基于 Tree-sitter 高亮的围栏代码块），并在快速查看弹窗顶部提供即时的 **「渲染 / 源码」** 一键切换栏。
+  > 如果你的 Mac 已安装 Typora、iA Writer 等自带 Markdown 预览的软件，只需在系统设置中单独关闭 **`DevLook — Markdown 预览`**，即可将 `.md` 无缝让位给其他软件，同时保留代码与配置文件高亮。
 
 ### 2. 多段外壳后缀自动剥离 + 8 KB 二进制文件头防乱码保护
 - 在 `UTImportedTypeDeclarations` 中预置注册 **21 种常见工程外壳后缀**（`.example`、`.sample`、`.template`、`.tmpl`、`.tpl`、`.bak`、`.backup`、`.dist`、`.orig`、`.old`、`.local`、`.default`、`.save`、`.disabled`、`.in`、`.dev`、`.development`、`.prod`、`.production`、`.staging`、`.test`）。
@@ -128,6 +159,7 @@ make build
 DevLook/
 ├── Config/
 │   └── formats.json                  # 外壳后缀清单与系统/自定义 UTI 声明的唯一数据源
+├── docs/assets/                      # Retina 高清界面截图（中 / 英双版本）
 ├── scripts/
 │   ├── build.sh                      # 编译 Release 应用、安装至 /Applications 并通过 PlugInKit 激活扩展
 │   ├── generate_project.py           # 由 formats.json 自动生成 Info.plist UTI 表与 DevLook.xcodeproj
@@ -141,10 +173,10 @@ DevLook/
 │   │   ├── Settings/                 # 基于 App Group 的跨进程共享配置存储 SettingsStore
 │   │   └── UI/                       # 共享 WKWebView 容器 PreviewWebContainerView
 │   └── Tests/DevLookCoreTests/       # 核心检测、读取、高亮与 WebKit 渲染单元测试
-├── App/                              # DevLook.app SwiftUI 主程序（外观 / 规则 / 测试预览）与双语 .xcstrings
+├── App/                              # DevLook.app SwiftUI 主程序（外观 / 规则 / 测试预览）与 8 语种 .xcstrings
 └── Extensions/
     ├── CodePreviewExtension/         # 代码、Dotfiles、多段外壳后缀及 .ts 双模预览扩展
-    └── MarkdownPreviewExtension/     # GFM Markdown 独立预览扩展（支持渲染排版 <-> 源码高亮即时切换）
+    └── MarkdownPreviewExtension/     # GFM Markdown 独立预览扩展（支持渲染 <-> 源码即时切换）
 ```
 
 ---
@@ -152,9 +184,9 @@ DevLook/
 ## 🔧 常见问题排查
 
 - **安装后在访达按空格仍然是空白图标：**
-  在终端执行 `make reset-ql`（或 `qlmanage -r`），随后前往 **系统设置 → 通用 → 登录项与扩展 → 快速查看**，确认 **`DevLook — 代码与配置文件`** 与 **`DevLook — Markdown`** 均处于开启状态。
+  在终端执行 `make reset-ql`（或 `qlmanage -r`），随后前往 **系统设置 → 通用 → 登录项与扩展 → 快速查看**，确认 **`DevLook — 代码与配置文件`** 与 **`DevLook — Markdown 预览`** 均处于开启状态。
 - **希望把 `.md` 预览交给其他软件（如 Typora / iA Writer）：**
-  前往 **系统设置 → 通用 → 登录项与扩展 → 快速查看**，仅关闭 **`DevLook — Markdown`** 开关即可，代码与配置文件预览不受任何影响。
+  前往 **系统设置 → 通用 → 登录项与扩展 → 快速查看**，仅关闭 **`DevLook — Markdown 预览`** 开关即可，代码与配置文件预览不受任何影响。
 - **希望某个特定后缀（如 `.csv` 或 `.log`）退回 macOS 系统自带预览：**
   打开 **DevLook 主程序 → 规则 → 忽略后缀**，添加 `csv` 或 `log` 即可。
 

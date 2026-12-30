@@ -3,7 +3,7 @@
   <h1>DevLook</h1>
   <p><strong>Native Quick Look for Developers on macOS 15+</strong></p>
   <p>
-    <strong>English</strong> · <a href="./README.zh-CN.md"><strong>简体中文</strong></a>
+    <strong>English</strong> · <a href="./README.zh-CN.md">简体中文</a> · <a href="./README.zh-TW.md">繁體中文</a> · <a href="./README.ja.md">日本語</a> · <a href="./README.ko.md">한국어</a> · <a href="./README.de.md">Deutsch</a> · <a href="./README.fr.md">Français</a> · <a href="./README.es.md">Español</a>
   </p>
   <p>
     <img src="https://img.shields.io/badge/Platform-macOS%2015.0%2B-000000?logo=apple&logoColor=white" alt="macOS 15.0+" />
@@ -15,6 +15,37 @@
 </div>
 
 Press **Space** in Finder to instantly preview **source code**, **dotfiles** (`.env`, `.zshrc`, `.cursorrules`), **extensionless developer files** (`Dockerfile`, `Makefile`, `Justfile`), **multi-dot config wrappers** (`config.json.example`, `.env.local`, `abc.txt.bak`), and **GitHub Flavored Markdown** — powered by modern macOS Quick Look App Extensions (`.appex`), Tree-sitter AST highlighting, and a memory-safe streaming reader.
+
+---
+
+## 📸 Screenshots
+
+<p align="center">
+  <img src="./docs/assets/screenshot-code-en.png" width="100%" alt="DevLook Code & Multi-Dot Wrapper Preview" />
+  <br />
+  <sub><strong>Multi-Dot Wrapper Stripping &amp; Tree-sitter Highlighting</strong> — Automatically strips outer suffixes (<code>.example → config.json</code>) with inline Wrap / Copy controls and macOS UTI diagnostics</sub>
+</p>
+
+<p align="center">
+  <img src="./docs/assets/screenshot-markdown-en.png" width="100%" alt="DevLook Dual-Mode GFM Markdown Preview" />
+  <br />
+  <sub><strong>GitHub Flavored Markdown Dual-Mode Preview</strong> — Task lists, tables, highlighted fenced code blocks, and instant <strong>Rendered / Source</strong> switching</sub>
+</p>
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="./docs/assets/screenshot-appearance-en.png" width="100%" alt="DevLook Appearance Settings" />
+      <br />
+      <sub><strong>Appearance</strong> — 6 built-in themes, monospace font stacks, typography &amp; large-file memory cap</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="./docs/assets/screenshot-rules-en.png" width="100%" alt="DevLook Rules Settings" />
+      <br />
+      <sub><strong>Rules</strong> — Dual extension shortcuts, 21 interactive wrapper suffixes, custom mappings &amp; ignored extensions</sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
@@ -128,6 +159,7 @@ make build
 DevLook/
 ├── Config/
 │   └── formats.json                  # Single source of truth for wrapper suffixes & UTI declarations
+├── docs/assets/                      # Retina UI screenshots (English & Chinese)
 ├── scripts/
 │   ├── build.sh                      # Builds Release app, installs to /Applications & activates PlugInKit
 │   ├── generate_project.py           # Generates Info.plist UTI tables & DevLook.xcodeproj from formats.json
@@ -141,7 +173,7 @@ DevLook/
 │   │   ├── Settings/                 # App Group shared SettingsStore
 │   │   └── UI/                       # Shared WKWebView PreviewWebContainerView
 │   └── Tests/DevLookCoreTests/       # Core & WebKit DOM rendering tests
-├── App/                              # DevLook.app SwiftUI host app (Appearance, Rules, Preview) + .xcstrings
+├── App/                              # DevLook.app SwiftUI host app + 8-language .xcstrings
 └── Extensions/
     ├── CodePreviewExtension/         # QLPreviewingController for code, dotfiles, wrappers & .ts dual-mode
     └── MarkdownPreviewExtension/     # QLPreviewingController for GFM Markdown (Rendered <-> Source toggle)
