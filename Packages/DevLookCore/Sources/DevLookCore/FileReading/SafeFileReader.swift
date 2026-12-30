@@ -4,6 +4,7 @@ import UniformTypeIdentifiers
 public enum SafeFileReadError: Error, Equatable, LocalizedError, Sendable {
     case directoryNotSupported
     case fileNotFound
+    case excludedSystemType(String)
     case excludedBySettings(pattern: String)
     case binaryFileDetected(reason: String)
     case unreadableContent(String)
@@ -14,6 +15,8 @@ public enum SafeFileReadError: Error, Equatable, LocalizedError, Sendable {
             return "Directories and bundles are not text files."
         case .fileNotFound:
             return "The target file does not exist."
+        case .excludedSystemType(let label):
+            return "Skipped \(label) so macOS native Quick Look preview handles it."
         case .excludedBySettings(let pattern):
             return "Skipped because \(pattern) is in your Ignored Extensions list (falls back to macOS native preview)."
         case .binaryFileDetected(let reason):

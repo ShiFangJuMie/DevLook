@@ -4,7 +4,8 @@
 .LSOverride
 ._*
 
-# Xcode
+# Xcode & Build Outputs
+dist/
 DerivedData/
 build/
 *.xcuserdata

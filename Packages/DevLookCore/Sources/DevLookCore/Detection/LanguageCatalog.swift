@@ -197,7 +197,7 @@ public enum LanguageCatalog {
             displayName: "HTML / XML",
             engine: .treeSitter(grammarID: "html"),
             extensions: [
-                "html", "htm", "xhtml", "xml", "svg", "plist", "entitlements",
+                "html", "htm", "xhtml", "xml", "plist", "entitlements",
                 "xcscheme", "stringsdict", "csproj", "vue", "svelte", "astro",
                 "xsd", "xsl", "xslt", "wsdl", "dtd", "kml", "gpx", "opml", "xaml", "resx", "iml",
                 "jsp", "cshtml", "razor", "aspx", "erb", "ejs", "hbs", "mustache", "twig", "liquid", "jinja", "j2",

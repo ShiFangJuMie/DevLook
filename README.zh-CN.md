@@ -77,7 +77,7 @@ macOS 默认将 `.ts` 和 `.mts` 归类为 `public.mpeg-2-transport-stream` 与 
 | **前端与 Web** | `.js`, `.mjs`, `.cjs`, `.jsx`, `.ts`, `.mts`, `.cts`, `.tsx`, `.html`, `.css`, `.scss`, `.less`, `.vue`, `.svelte`, `.astro` | Tree-sitter |
 | **系统与原生开发** | `.swift`, `Package.swift`, `.rs`, `.go`, `go.mod`, `.c`, `.h`, `.cpp`, `.hpp`, `.m`, `.mm`, `.metal`, `.glsl`, `.hlsl`, `.zig` | Tree-sitter / 词法引擎 |
 | **后端与脚本语言** | `.py`, `.pyi`, `BUILD.bazel`, `.rb`, `Gemfile`, `Podfile`, `Brewfile`, `.sh`, `.bash`, `.zsh`, `.fish`, `.java`, `.kt`, `.cs`, `.dart`, `.php`, `.lua`, `.ex` | Tree-sitter / 词法引擎 |
-| **数据与结构化配置** | `.json`, `.jsonc`, `.json5`, `.jsonl`, `.xcstrings`, `.yaml`, `.yml`, `.toml`, `Cargo.toml`, `pyproject.toml`, `.plist`, `.xml`, `.svg` | Tree-sitter |
+| **数据与结构化配置** | `.json`, `.jsonc`, `.json5`, `.jsonl`, `.xcstrings`, `.yaml`, `.yml`, `.toml`, `Cargo.toml`, `pyproject.toml`, `.plist`, `.xml` | Tree-sitter |
 | **Dotfiles 与 AI 规则** | `.env`, `.gitignore`, `.gitconfig`, `.editorconfig`, `.npmrc`, `.zshrc`, `.bashrc`, `.vimrc`, `.clang-format`, `.cursorrules`, `.windsurfrules`, `CLAUDE.md`, `AGENTS.md` | Tree-sitter / 词法引擎 |
 | **构建、基础设施与 Schema** | `Dockerfile`, `Containerfile`, `Makefile`, `Justfile`, `CMakeLists.txt`, `.tf`, `.tfvars`, `.hcl`, `.nix`, `.proto`, `.sql`, `.graphql`, `.prisma`, `.diff`, `.patch` | Tree-sitter / 词法引擎 |
 | **Markdown 与文档** | `.md`, `.markdown`, `.mdx`, `.rmd`, `.qmd`, `README.md`, `CHANGELOG.md` | `swift-markdown` + Tree-sitter |
@@ -88,7 +88,7 @@ macOS 默认将 `.ts` 和 `.mts` 归类为 `public.mpeg-2-transport-stream` 与 
 ## 🛠️ 编译、测试与安装
 
 ### 环境要求
-- **macOS 15.0 (Sequoia)** 及以上版本
+- **macOS 15.0 (Sequoia)** 及以上版本（**Apple Silicon `arm64`**）
 - **Xcode 16.0+**（含 Swift 6.0 工具链）
 
 ### 从源码构建并安装
@@ -112,13 +112,13 @@ make build
 
 | 命令 | 说明 |
 | :--- | :--- |
-| `make build` | 编译当前架构 Release 版 `DevLook.app`，拷贝至 `/Applications` 并激活快速查看扩展 |
-| `make build-universal` | 编译通用二进制（`arm64` + `x86_64` Universal Binary）Release 版并安装，适合公开发布 |
-| `make build-only` | 仅编译 Release 版 `DevLook.app`，不拷贝到 `/Applications`（适合 CI 环境） |
-| `make test` | 运行 `DevLookCore` 单元测试（缓存与中间产物置于仓库外部，保持工程目录整洁） |
+| `make build` | 增量编译 `arm64` Release 版 `DevLook.app`，原子部署至 `/Applications` 并激活快速查看扩展 |
+| `make build-only` | 仅编译 `arm64` Release 版至 `./dist/DevLook.app`，不拷贝到 `/Applications` |
+| `make test` | 运行 `DevLookCore` 单元测试（复用外部 `DerivedData` 与全局 SwiftPM 缓存，工程目录零污染） |
 | `make generate` | 根据 `Config/formats.json` 重新生成各 `Info.plist` 的 UTI 声明表与 `DevLook.xcodeproj` |
 | `make reset-ql` | 重启两个快速查看扩展进程、通过 `pluginkit` 重新启用并执行 `qlmanage -r` 刷新缓存 |
-| `make clean` | 清理本地构建产物目录 |
+| `make clean` | 清理仓库内残留构建目录（`dist/`、`build/`、`.build/`） |
+| `make clean-derived` | 长期封版停工时回收外部 `~/Library/Developer/Xcode/DerivedData/DevLook-*` 编译缓存 |
 
 ---
 

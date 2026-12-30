@@ -1,4 +1,5 @@
 import Foundation
+import UniformTypeIdentifiers
 
 public struct PreviewMetadata: Equatable, Sendable {
     public let filename: String
@@ -95,6 +96,15 @@ public enum PreviewDocumentBuilder {
         settings: DevLookSettings = SettingsStore.shared.load(),
         locale: PreviewLocale = .current()
     ) throws -> PreviewPayload {
+        // Keep .svg / public.svg-image on macOS's native vector graphic Quick Look previewer
+        if fileURL.pathExtension.lowercased() == "svg" {
+            throw SafeFileReadError.excludedSystemType("SVG vector image")
+        }
+        if let contentType = (try? fileURL.resourceValues(forKeys: [.contentTypeKey]))?.contentType,
+           contentType.conforms(to: .svg)
+        {
+            throw SafeFileReadError.excludedSystemType("SVG vector image")
+        }
         if let matchedIgnore = settings.isFileIgnored(filename: fileURL.lastPathComponent) {
             throw SafeFileReadError.excludedBySettings(pattern: matchedIgnore)
         }

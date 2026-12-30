@@ -125,4 +125,18 @@ struct RenderingTests {
             _ = try PreviewDocumentBuilder.buildPreview(for: csvURL, settings: settings)
         }
     }
+
+    @Test("SVG files are explicitly excluded so macOS native vector Quick Look preview handles them")
+    func svgFilesExcludedFromTextPreview() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("DevLookSVG-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+
+        let svgURL = dir.appendingPathComponent("icon.svg")
+        try Data("<svg xmlns=\"http://www.w3.org/2000/svg\"></svg>".utf8).write(to: svgURL)
+
+        #expect(throws: SafeFileReadError.excludedSystemType("SVG vector image")) {
+            _ = try PreviewDocumentBuilder.buildPreview(for: svgURL, settings: DevLookSettings())
+        }
+    }
 }

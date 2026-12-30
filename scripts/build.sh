@@ -4,13 +4,12 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
+APP_NAME="DevLook"
 CONFIGURATION="${CONFIGURATION:-Release}"
 INSTALL_DIR="${INSTALL_DIR:-/Applications}"
-DEST_APP="$INSTALL_DIR/DevLook.app"
+DEST_APP="$INSTALL_DIR/${APP_NAME}.app"
 SKIP_INSTALL="${SKIP_INSTALL:-0}"
-UNIVERSAL="${UNIVERSAL:-0}"
-HOST_ARCH="$(uname -m)"
-DESTINATION="platform=macOS,arch=$HOST_ARCH"
+DESTINATION="platform=macOS,arch=arm64"
 
 LSREGISTER="/System/Library/Frameworks/CoreServices.framework/Versions/Current/Frameworks/LaunchServices.framework/Versions/Current/Support/lsregister"
 
@@ -19,61 +18,68 @@ for arg in "$@"; do
     --no-install)
       SKIP_INSTALL=1
       ;;
-    --universal)
-      UNIVERSAL=1
-      DESTINATION="generic/platform=macOS"
-      ;;
     --debug)
       CONFIGURATION="Debug"
+      ;;
+    *)
+      echo "error: unknown option '$arg' (supported: --no-install, --debug)" >&2
+      exit 2
       ;;
   esac
 done
 
-ONLY_ACTIVE_SETTING="YES"
-if [[ "$UNIVERSAL" == "1" ]]; then
-  ONLY_ACTIVE_SETTING="NO"
-fi
-
-echo "==> Building DevLook ($CONFIGURATION, ONLY_ACTIVE_ARCH=$ONLY_ACTIVE_SETTING)..."
+echo "==> Building ${APP_NAME} ($CONFIGURATION, arm64)..."
 xcodebuild \
-  -project DevLook.xcodeproj \
-  -scheme DevLook \
+  -project "${APP_NAME}.xcodeproj" \
+  -scheme "${APP_NAME}" \
   -configuration "$CONFIGURATION" \
   -destination "$DESTINATION" \
-  ONLY_ACTIVE_ARCH="$ONLY_ACTIVE_SETTING" \
+  ARCHS=arm64 \
+  ONLY_ACTIVE_ARCH=YES \
   build
 
 TARGET_BUILD_DIR="$(
   xcodebuild \
-    -project DevLook.xcodeproj \
-    -scheme DevLook \
+    -project "${APP_NAME}.xcodeproj" \
+    -scheme "${APP_NAME}" \
     -configuration "$CONFIGURATION" \
     -destination "$DESTINATION" \
-    ONLY_ACTIVE_ARCH="$ONLY_ACTIVE_SETTING" \
+    ARCHS=arm64 \
+    ONLY_ACTIVE_ARCH=YES \
     -showBuildSettings 2>/dev/null \
   | awk -F' = ' '/ TARGET_BUILD_DIR / {print $2; exit}'
 )"
 
-BUILT_APP="$TARGET_BUILD_DIR/DevLook.app"
+BUILT_APP="$TARGET_BUILD_DIR/${APP_NAME}.app"
 if [[ ! -d "$BUILT_APP" ]]; then
-  echo "error: Expected built app at $BUILT_APP" >&2
+  echo "error: expected built app at $BUILT_APP" >&2
   exit 1
 fi
 
 if [[ "$SKIP_INSTALL" == "1" ]]; then
-  echo "==> Build complete (skipped install): $BUILT_APP"
+  mkdir -p "$ROOT_DIR/dist"
+  rm -rf "$ROOT_DIR/dist/${APP_NAME}.app"
+  ditto "$BUILT_APP" "$ROOT_DIR/dist/${APP_NAME}.app"
+  echo "==> Built (no-install): $ROOT_DIR/dist/${APP_NAME}.app"
   exit 0
 fi
 
-echo "==> Installing DevLook.app to $DEST_APP..."
+echo "==> Atomically deploying ${APP_NAME}.app to $DEST_APP..."
 killall DevLook CodePreviewExtension MarkdownPreviewExtension 2>/dev/null || true
-rm -rf "$DEST_APP"
-ditto "$BUILT_APP" "$DEST_APP"
+
+STAGE_APP="${INSTALL_DIR}/.${APP_NAME}.app.staging.$$"
+OLD_APP="${INSTALL_DIR}/.${APP_NAME}.app.old.$$"
+ditto "$BUILT_APP" "$STAGE_APP"
+if [[ -d "$DEST_APP" ]]; then
+  mv "$DEST_APP" "$OLD_APP"
+fi
+mv "$STAGE_APP" "$DEST_APP"
+rm -rf "$OLD_APP"
 
 # Unregister intermediate DerivedData build paths so PlugInKit only tracks /Applications/DevLook.app
 PRODUCTS_ROOT="$(dirname "$TARGET_BUILD_DIR")"
 for cfg in Release Debug; do
-  CANDIDATE="$PRODUCTS_ROOT/$cfg/DevLook.app"
+  CANDIDATE="$PRODUCTS_ROOT/$cfg/${APP_NAME}.app"
   "$LSREGISTER" -u "$CANDIDATE" 2>/dev/null || true
   pluginkit -r "$CANDIDATE/Contents/PlugIns/CodePreviewExtension.appex" 2>/dev/null || true
   pluginkit -r "$CANDIDATE/Contents/PlugIns/MarkdownPreviewExtension.appex" 2>/dev/null || true

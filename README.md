@@ -77,7 +77,7 @@ Built with a subtraction-first design and full **English (`en`)** & **Simplified
 | **Web & Frontend** | `.js`, `.mjs`, `.cjs`, `.jsx`, `.ts`, `.mts`, `.cts`, `.tsx`, `.html`, `.css`, `.scss`, `.less`, `.vue`, `.svelte`, `.astro` | Tree-sitter |
 | **Systems & Native** | `.swift`, `Package.swift`, `.rs`, `.go`, `go.mod`, `.c`, `.h`, `.cpp`, `.hpp`, `.m`, `.mm`, `.metal`, `.glsl`, `.hlsl`, `.zig` | Tree-sitter / Lexical |
 | **Backend & Scripting** | `.py`, `.pyi`, `BUILD.bazel`, `.rb`, `Gemfile`, `Podfile`, `Brewfile`, `.sh`, `.bash`, `.zsh`, `.fish`, `.java`, `.kt`, `.cs`, `.dart`, `.php`, `.lua`, `.ex` | Tree-sitter / Lexical |
-| **Data & Config** | `.json`, `.jsonc`, `.json5`, `.jsonl`, `.xcstrings`, `.yaml`, `.yml`, `.toml`, `Cargo.toml`, `pyproject.toml`, `.plist`, `.xml`, `.svg` | Tree-sitter |
+| **Data & Config** | `.json`, `.jsonc`, `.json5`, `.jsonl`, `.xcstrings`, `.yaml`, `.yml`, `.toml`, `Cargo.toml`, `pyproject.toml`, `.plist`, `.xml` | Tree-sitter |
 | **Dotfiles & AI Rules** | `.env`, `.gitignore`, `.gitconfig`, `.editorconfig`, `.npmrc`, `.zshrc`, `.bashrc`, `.vimrc`, `.clang-format`, `.cursorrules`, `.windsurfrules`, `CLAUDE.md`, `AGENTS.md` | Tree-sitter / Lexical |
 | **Build, Infra & Schema** | `Dockerfile`, `Containerfile`, `Makefile`, `Justfile`, `CMakeLists.txt`, `.tf`, `.tfvars`, `.hcl`, `.nix`, `.proto`, `.sql`, `.graphql`, `.prisma`, `.diff`, `.patch` | Tree-sitter / Lexical |
 | **Markdown & Docs** | `.md`, `.markdown`, `.mdx`, `.rmd`, `.qmd`, `README.md`, `CHANGELOG.md` | `swift-markdown` + Tree-sitter |
@@ -88,7 +88,7 @@ Built with a subtraction-first design and full **English (`en`)** & **Simplified
 ## 🛠️ Build, Test & Install
 
 ### Requirements
-- **macOS 15.0 (Sequoia)** or later
+- **macOS 15.0 (Sequoia)** or later on **Apple Silicon (`arm64`)**
 - **Xcode 16.0+** with Swift 6.0 toolchain
 
 ### Quick Start (From Source)
@@ -112,13 +112,13 @@ make build
 
 | Command | Description |
 | :--- | :--- |
-| `make build` | Build native-architecture Release `DevLook.app`, copy to `/Applications`, and activate Quick Look extensions |
-| `make build-universal` | Build Universal Binary (`arm64` + `x86_64`) Release `DevLook.app` for distribution |
-| `make build-only` | Build Release `DevLook.app` without copying to `/Applications` (ideal for CI) |
-| `make test` | Run `DevLookCore` Swift Package unit tests (uses external cache/scratch to keep repo clean) |
+| `make build` | Incremental `arm64` Release build, atomic deploy to `/Applications/DevLook.app`, and activate Quick Look extensions |
+| `make build-only` | Build `arm64` Release `DevLook.app` into `./dist/DevLook.app` without touching `/Applications` |
+| `make test` | Run `DevLookCore` Swift Package unit tests (uses external `DerivedData` & global SwiftPM cache) |
 | `make generate` | Regenerate `Info.plist` UTI tables and `DevLook.xcodeproj` from `Config/formats.json` |
 | `make reset-ql` | Restart Quick Look extensions, re-enable via `pluginkit`, and flush `qlmanage -r` cache |
-| `make clean` | Clean local build artifacts |
+| `make clean` | Clean stray local build artifacts (`dist/`, `build/`, `.build/`) |
+| `make clean-derived` | Reclaim external `~/Library/Developer/Xcode/DerivedData/DevLook-*` caches when archiving the project |
 
 ---
 
