@@ -25,6 +25,7 @@
 DevLook/
 ├── Config/formats.json               # Single source of truth for wrapper suffixes & UTI declarations
 ├── scripts/
+│   ├── build.sh                      # Builds Release app, copies to /Applications & activates Quick Look
 │   ├── generate_project.py           # Generates Info.plist UTI tables & DevLook.xcodeproj
 │   └── generate_icon.swift           # Generates macOS AppIcon.appiconset PNGs
 ├── Packages/DevLookCore/             # Shared Swift 6 package (SafeFileReader, LanguageDetector,
@@ -43,11 +44,9 @@ DevLook/
 # Run core & WebKit DOM unit tests
 make test
 
-# Build Release DevLook.app (with both embedded .appex plugins)
+# Build Release DevLook.app, copy to /Applications/DevLook.app, and activate Quick Look extensions
 make build
-
-# Install to /Applications/DevLook.app, activate both Quick Look extensions, and reset quicklookd
-make install
+# (or run ./scripts/build.sh directly; pass --no-install for CI builds without copying to /Applications)
 ```
 
 ## Smart `.ts` / `.mts` Dual-Mode Support (TypeScript + MPEG-TS Video)
