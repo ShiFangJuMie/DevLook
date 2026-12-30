@@ -1,0 +1,314 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "appearance.font_family" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Monospace Font" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "等宽字体" } }
+      }
+    },
+    "appearance.font_size" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Font Size" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "字号大小" } }
+      }
+    },
+    "appearance.line_numbers" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Show Line Numbers" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "显示行号" } }
+      }
+    },
+    "appearance.markdown_default" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Default Markdown View" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Markdown 默认视图" } }
+      }
+    },
+    "appearance.markdown_mode.rendered" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Rendered" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "渲染排版" } }
+      }
+    },
+    "appearance.markdown_mode.source" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Highlighted Source" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "源码高亮" } }
+      }
+    },
+    "appearance.section.markdown_and_limits" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Markdown & Large File Protection" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Markdown 与大文件保护" } }
+      }
+    },
+    "appearance.section.theme" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Color Theme" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "配色主题" } }
+      }
+    },
+    "appearance.section.typography" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Typography & Layout" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "字体与排版" } }
+      }
+    },
+    "appearance.tab_width" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Tab Width" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Tab 缩进宽度" } }
+      }
+    },
+    "appearance.truncation.512kb_default" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "512 KB (Recommended)" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "512 KB（推荐默认）" } }
+      }
+    },
+    "appearance.truncation.footer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "DevLook streams only the beginning of large files to stay well below macOS Quick Look's ~100 MB memory limit and prevent crashes." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "DevLook 仅流式读取文件头部，避免超大日志或数据文件触发 macOS 快速查看约 100 MB 内存红线而闪退。" } }
+      }
+    },
+    "appearance.truncation_limit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Large File Truncation Limit" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "大文件截断预览阈值" } }
+      }
+    },
+    "appearance.word_wrap" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Soft Word Wrap" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "自动折行" } }
+      }
+    },
+    "nav.appearance" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Appearance" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "外观" } }
+      }
+    },
+    "nav.playground" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Preview" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "测试预览" } }
+      }
+    },
+    "nav.rules" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Rules" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "规则" } }
+      }
+    },
+    "playground.binary_or_skipped.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Binary or Non-Text File Skipped" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已跳过二进制或非文本文件" } }
+      }
+    },
+    "playground.choose_file" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Choose File…" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "选择文件…" } }
+      }
+    },
+    "playground.drop_overlay" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Drop any file to test DevLook preview & UTI detection" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "松开鼠标以测试预览效果与系统 UTI 识别" } }
+      }
+    },
+    "playground.footer_drop_hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Drag any file into this window to preview its highlighting, stripped suffix, and macOS UTI." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "将任意文件拖入窗口即可实时测试高亮效果、外壳剥离结果与系统 UTI。" } }
+      }
+    },
+    "rules.add_button" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Add" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "添加" } }
+      }
+    },
+    "rules.copied_qlmanage" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Copied Command" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已复制命令" } }
+      }
+    },
+    "rules.copy_qlmanage" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Copy qlmanage -r" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "复制缓存刷新命令 (qlmanage -r)" } }
+      }
+    },
+    "rules.custom.empty_hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Common code, YAML/JSON/TOML, and extensionless files (Dockerfile, Makefile, .env) work automatically out of the box. Add custom mappings here only when needed." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "常见源码、YAML/JSON/TOML 与无后缀开发文件（Dockerfile、Makefile、.env 等）均已开箱即用，仅在有个人特殊后缀需求时按需添加。" } }
+      }
+    },
+    "rules.custom.language_picker" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Language" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "目标语言" } }
+      }
+    },
+    "rules.custom.pattern_placeholder" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Extension or filename (e.g. .myconf or Jenkinsfile)" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "输入后缀或完整文件名（如 .myconf 或 Jenkinsfile）" } }
+      }
+    },
+    "rules.dual_ext.description" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "DevLook ships two separate Quick Look extensions — Code & Dotfiles and Markdown. If you prefer another Markdown app (such as Typora or iA Writer) for .md previews, disable only DevLook's Markdown extension in System Settings." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "DevLook 内置「代码与配置文件」与「Markdown 预览」两个独立扩展开关。若你的电脑安装了其他自带预览扩展的 Markdown 软件，只需在系统设置中单独关闭 DevLook 的 Markdown 扩展即可，互不干扰。" } }
+      }
+    },
+    "rules.ignored.empty_hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Extensions added here (e.g. .csv or .log) will be skipped by DevLook and fall back to macOS's built-in Quick Look preview. Note: to hand .md over to another third-party Quick Look app, toggle off DevLook — Markdown in System Settings." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "加入此处的后缀（如 .csv、.log）将由 DevLook 主动跳过并退回 macOS 系统自带预览。注：若要将格式让位给其他第三方软件的预览扩展，请在系统设置中关闭对应扩展开关。" } }
+      }
+    },
+    "rules.ignored.placeholder" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Skip suffix (e.g. .csv or .log)" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "不接管的后缀（如 .csv 或 .log）" } }
+      }
+    },
+    "rules.open_system_extensions" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Open Quick Look Extension Settings…" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "打开系统「快速查看」扩展设置…" } }
+      }
+    },
+    "rules.section.custom_mappings" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Custom Filename & Extension Rules" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "自定义后缀与文件名映射" } }
+      }
+    },
+    "rules.section.extensions" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Quick Look Extensions" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "系统快速查看扩展" } }
+      }
+    },
+    "rules.section.ignored_extensions" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Ignored Extensions (Fall Back to macOS Default)" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "忽略后缀（退回 macOS 系统自带预览）" } }
+      }
+    },
+    "rules.section.wrapper_stripping" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Multi-Dot Wrapper Extension Stripping" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "多段外壳后缀自动剥离" } }
+      }
+    },
+    "rules.system_limits.footer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Smart .ts / .mts support: DevLook claims MPEG-2 TS UTIs and inspects file headers — UTF-8 TypeScript files are syntax-highlighted, while real MPEG-TS video streams automatically play via native AVPlayerView." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "智能 .ts / .mts 双模支持：DevLook 已接管系统 MPEG-2 TS 类型并嗅探文件头——遇到 UTF-8 文本按 TypeScript 代码高亮，遇到真实 .ts / .mts 视频流自动切换系统原生 AVPlayerView 播放。" } }
+      }
+    },
+    "rules.wrapper.add_placeholder" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Add suffix (e.g. .staging)" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "新增外壳后缀（如 .staging）" } }
+      }
+    },
+    "rules.wrapper.examples" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Examples: config.json.example → JSON · abc.txt.bak → Plain Text · Dockerfile.sample → Dockerfile (with binary header check)" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "示例：config.json.example → JSON · abc.txt.bak → 纯文本 · Dockerfile.sample → Dockerfile（自动检测文件头拦截二进制备份）" } }
+      }
+    },
+    "rules.wrapper.reset_defaults" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Restore Defaults" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "恢复默认清单" } }
+      }
+    },
+    "rules.wrapper.toggle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Strip outer wrapper suffixes and highlight by inner format" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "自动剥离末尾外壳后缀，按前一段真实格式高亮" } }
+      }
+    },
+    "sidebar.dual_ext_hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Independent Code & Markdown Quick Look extensions" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "内置独立「代码」与「Markdown」双扩展" } }
+      }
+    },
+    "theme.system" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "System (Auto)" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "跟随系统" } }
+      }
+    },
+    "toolbar.open_ql_settings" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Quick Look Extensions" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "快速查看扩展设置" } }
+      }
+    },
+    "toolbar.open_ql_settings.help" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Open macOS Quick Look extension settings" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "打开 macOS 系统「快速查看」扩展开关页面" } }
+      }
+    }
+  },
+  "version" : "1.0"
+}
