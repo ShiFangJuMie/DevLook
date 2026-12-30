@@ -28,6 +28,7 @@
 		FB85B0F13A5E6EF8DB32FA7E /* Quartz.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F3162376364DA43EB96DE4A3 /* Quartz.framework */; };
 		E95A63C1EF3C6BEE1206F148 /* CodePreviewExtension.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 73F6FB99A2DD864F46A9B61E /* CodePreviewExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		5234F0EF8B04DFF083EDBC22 /* MarkdownPreviewExtension.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 05198A2C8393AD879DBD3CC1 /* MarkdownPreviewExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		40EBA8560C798BA4E12AA0C4 /* DevLookCore in Embed Frameworks */ = {isa = PBXBuildFile; productRef = D756BF14D00B53328B6FF300 /* DevLookCore */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -58,6 +59,17 @@
 				5234F0EF8B04DFF083EDBC22,
 			);
 			name = "Embed App Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F345F79BFF563B1E692A5749 /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				40EBA8560C798BA4E12AA0C4,
+			);
+			name = "Embed Frameworks";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXCopyFilesBuildPhase section */
@@ -202,6 +214,7 @@
 				7EBC0FA498D36B917FBF9562,
 				787C5C5A425D86CA6A655BF2,
 				64182EA6DCAFC48ABC10367E,
+				F345F79BFF563B1E692A5749,
 			);
 			buildRules = (
 			);
@@ -375,8 +388,10 @@
 				CLANG_ENABLE_OBJC_ARC = YES;
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
 				CURRENT_PROJECT_VERSION = 1;
 				DEAD_CODE_STRIPPING = YES;
+				DEPLOYMENT_POSTPROCESSING = NO;
 				ENABLE_HARDENED_RUNTIME = NO;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
@@ -384,6 +399,8 @@
 				MARKETING_VERSION = 1.0.0;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = macosx;
+				STRIP_INSTALLED_PRODUCT = NO;
+				STRIP_STYLE = "non-global";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 6.0;
@@ -398,8 +415,10 @@
 				CLANG_ENABLE_OBJC_ARC = YES;
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = YES;
 				CURRENT_PROJECT_VERSION = 1;
 				DEAD_CODE_STRIPPING = YES;
+				DEPLOYMENT_POSTPROCESSING = YES;
 				ENABLE_HARDENED_RUNTIME = NO;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
@@ -407,6 +426,8 @@
 				MARKETING_VERSION = 1.0.0;
 				ONLY_ACTIVE_ARCH = NO;
 				SDKROOT = macosx;
+				STRIP_INSTALLED_PRODUCT = YES;
+				STRIP_STYLE = "non-global";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_VERSION = 6.0;

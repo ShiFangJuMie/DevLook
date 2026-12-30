@@ -10,6 +10,7 @@ let package = Package(
     products: [
         .library(
             name: "DevLookCore",
+            type: .dynamic,
             targets: ["DevLookCore"]
         ),
     ],

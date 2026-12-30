@@ -5,12 +5,11 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
 CONFIGURATION="${CONFIGURATION:-Release}"
-DERIVED_DATA="${DERIVED_DATA:-$ROOT_DIR/build/DerivedData}"
-BUILT_APP="$DERIVED_DATA/Build/Products/$CONFIGURATION/DevLook.app"
 INSTALL_DIR="${INSTALL_DIR:-/Applications}"
 DEST_APP="$INSTALL_DIR/DevLook.app"
 SKIP_INSTALL="${SKIP_INSTALL:-0}"
 HOST_ARCH="$(uname -m)"
+DESTINATION="platform=macOS,arch=$HOST_ARCH"
 
 LSREGISTER="/System/Library/Frameworks/CoreServices.framework/Versions/Current/Frameworks/LaunchServices.framework/Versions/Current/Support/lsregister"
 
@@ -21,19 +20,33 @@ for arg in "$@"; do
       ;;
     --debug)
       CONFIGURATION="Debug"
-      BUILT_APP="$DERIVED_DATA/Build/Products/$CONFIGURATION/DevLook.app"
       ;;
   esac
 done
 
-echo "==> Building DevLook ($CONFIGURATION)..."
+echo "==> Building DevLook ($CONFIGURATION) using shared Xcode DerivedData..."
 xcodebuild \
   -project DevLook.xcodeproj \
   -scheme DevLook \
   -configuration "$CONFIGURATION" \
-  -destination "platform=macOS,arch=$HOST_ARCH" \
-  -derivedDataPath "$DERIVED_DATA" \
+  -destination "$DESTINATION" \
   build
+
+TARGET_BUILD_DIR="$(
+  xcodebuild \
+    -project DevLook.xcodeproj \
+    -scheme DevLook \
+    -configuration "$CONFIGURATION" \
+    -destination "$DESTINATION" \
+    -showBuildSettings 2>/dev/null \
+  | awk -F' = ' '/ TARGET_BUILD_DIR / {print $2; exit}'
+)"
+
+BUILT_APP="$TARGET_BUILD_DIR/DevLook.app"
+if [[ ! -d "$BUILT_APP" ]]; then
+  echo "error: Expected built app at $BUILT_APP" >&2
+  exit 1
+fi
 
 if [[ "$SKIP_INSTALL" == "1" ]]; then
   echo "==> Build complete (skipped install): $BUILT_APP"
@@ -45,9 +58,10 @@ killall DevLook CodePreviewExtension MarkdownPreviewExtension 2>/dev/null || tru
 rm -rf "$DEST_APP"
 ditto "$BUILT_APP" "$DEST_APP"
 
-# Unregister DerivedData build paths from LaunchServices & PlugInKit so only /Applications/DevLook.app is active
+# Unregister intermediate DerivedData build paths so PlugInKit only tracks /Applications/DevLook.app
+PRODUCTS_ROOT="$(dirname "$TARGET_BUILD_DIR")"
 for cfg in Release Debug; do
-  CANDIDATE="$DERIVED_DATA/Build/Products/$cfg/DevLook.app"
+  CANDIDATE="$PRODUCTS_ROOT/$cfg/DevLook.app"
   "$LSREGISTER" -u "$CANDIDATE" 2>/dev/null || true
   pluginkit -r "$CANDIDATE/Contents/PlugIns/CodePreviewExtension.appex" 2>/dev/null || true
   pluginkit -r "$CANDIDATE/Contents/PlugIns/MarkdownPreviewExtension.appex" 2>/dev/null || true

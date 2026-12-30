@@ -507,8 +507,19 @@ public enum CodeHighlighter {
 
     private static func locateResourceBundleURL(named bundleName: String) -> URL? {
         var searchBundles: [Bundle] = [Bundle.main, Bundle(for: BundleAnchor.self)]
-        searchBundles.append(contentsOf: Bundle.allBundles)
+        // When running inside `DevLook.app/Contents/PlugIns/*.appex`, also check the parent `DevLook.app` bundle
+        let mainURL = Bundle.main.bundleURL
+        if mainURL.pathExtension == "appex" {
+            let hostAppURL = mainURL
+                .deletingLastPathComponent() // PlugIns
+                .deletingLastPathComponent() // Contents
+                .deletingLastPathComponent() // DevLook.app
+            if let hostBundle = Bundle(url: hostAppURL) {
+                searchBundles.append(hostBundle)
+            }
+        }
         searchBundles.append(contentsOf: Bundle.allFrameworks)
+        searchBundles.append(contentsOf: Bundle.allBundles)
 
         var visited = Set<URL>()
         for bundle in searchBundles {
@@ -518,6 +529,10 @@ public enum CodeHighlighter {
 
             if let direct = bundle.url(forResource: bundleName, withExtension: "bundle") {
                 return direct
+            }
+            let resourcesCandidate = bURL.appendingPathComponent("Contents/Resources/\(bundleName).bundle")
+            if FileManager.default.fileExists(atPath: resourcesCandidate.path) {
+                return resourcesCandidate
             }
             let sibling = bURL.deletingLastPathComponent().appendingPathComponent("\(bundleName).bundle")
             if FileManager.default.fileExists(atPath: sibling.path) {

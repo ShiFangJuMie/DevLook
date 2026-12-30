@@ -283,7 +283,7 @@ def generate_xcodeproj() -> None:
     sources_phases: list[tuple[str, str, list[str]]] = []
     resources_phases: list[tuple[str, str, list[str]]] = []
     frameworks_phases: list[tuple[str, str, list[str]]] = []
-    copy_phases: list[tuple[str, str, list[str]]] = []
+    copy_phases: list[tuple[str, str, int, list[str]]] = []
 
     top_group_children: list[str] = [local_pkg_fileref_id]
 
@@ -369,8 +369,24 @@ def generate_xcodeproj() -> None:
         embed_bf_ids.append(bf_id)
 
     embed_phase_id = pbx_id("phase::embed_extensions::DevLook")
-    copy_phases.append((embed_phase_id, "Embed App Extensions", embed_bf_ids))
+    copy_phases.append((embed_phase_id, "Embed App Extensions", 13, embed_bf_ids))
     target_build_phases["DevLook"].append(embed_phase_id)
+
+    # Embed Dynamic Package Frameworks phase (dstSubfolderSpec = 10 -> Contents/Frameworks)
+    # Only embedded once in DevLook.app; both .appex targets load it via @executable_path/../../../../Frameworks!
+    app_pdep_id = pkg_dep_ids["DevLook"]
+    embed_fw_bf_id = pbx_id("buildfile::embed_fw::DevLookCore")
+    build_files.append(
+        (
+            embed_fw_bf_id,
+            "DevLookCore in Embed Frameworks",
+            "productRef",
+            f"{app_pdep_id} /* DevLookCore */; settings = {{ATTRIBUTES = (CodeSignOnCopy, ); }};",
+        )
+    )
+    embed_fw_phase_id = pbx_id("phase::embed_frameworks::DevLook")
+    copy_phases.append((embed_fw_phase_id, "Embed Frameworks", 10, [embed_fw_bf_id]))
+    target_build_phases["DevLook"].append(embed_fw_phase_id)
 
     products_group_id = pbx_id("group::Products")
     frameworks_group_id = pbx_id("group::Frameworks")
@@ -443,14 +459,14 @@ def generate_xcodeproj() -> None:
     lines.append("")
 
     lines.append("/* Begin PBXCopyFilesBuildPhase section */")
-    for cp_id, cp_name, bf_list in copy_phases:
+    for cp_id, cp_name, subfolder_spec, bf_list in copy_phases:
         lines.extend(
             [
                 f"\t\t{cp_id} /* {cp_name} */ = {{",
                 "\t\t\tisa = PBXCopyFilesBuildPhase;",
                 "\t\t\tbuildActionMask = 2147483647;",
                 '\t\t\tdstPath = "";',
-                "\t\t\tdstSubfolderSpec = 13;",
+                f"\t\t\tdstSubfolderSpec = {subfolder_spec};",
                 "\t\t\tfiles = (",
             ]
         )
@@ -671,6 +687,7 @@ def generate_xcodeproj() -> None:
     for cfg_id, cfg_name, is_debug in ((proj_debug_id, "Debug", True), (proj_release_id, "Release", False)):
         swift_cond = "DEBUG" if is_debug else '""'
         swift_opt = '"-Onone"' if is_debug else '"-O"'
+        strip_flag = "NO" if is_debug else "YES"
         lines.extend(
             [
                 f"\t\t{cfg_id} /* {cfg_name} */ = {{",
@@ -681,8 +698,10 @@ def generate_xcodeproj() -> None:
                 "\t\t\t\tCLANG_ENABLE_OBJC_ARC = YES;",
                 '\t\t\t\tCODE_SIGN_IDENTITY = "-";',
                 "\t\t\t\tCODE_SIGN_STYLE = Automatic;",
+                f"\t\t\t\tCOPY_PHASE_STRIP = {strip_flag};",
                 "\t\t\t\tCURRENT_PROJECT_VERSION = 1;",
                 "\t\t\t\tDEAD_CODE_STRIPPING = YES;",
+                f"\t\t\t\tDEPLOYMENT_POSTPROCESSING = {strip_flag};",
                 "\t\t\t\tENABLE_HARDENED_RUNTIME = NO;",
                 "\t\t\t\tENABLE_USER_SCRIPT_SANDBOXING = YES;",
                 "\t\t\t\tLOCALIZATION_PREFERS_STRING_CATALOGS = YES;",
@@ -690,6 +709,8 @@ def generate_xcodeproj() -> None:
                 "\t\t\t\tMARKETING_VERSION = 1.0.0;",
                 f"\t\t\t\tONLY_ACTIVE_ARCH = {'YES' if is_debug else 'NO'};",
                 "\t\t\t\tSDKROOT = macosx;",
+                f"\t\t\t\tSTRIP_INSTALLED_PRODUCT = {strip_flag};",
+                "\t\t\t\tSTRIP_STYLE = \"non-global\";",
                 f"\t\t\t\tSWIFT_ACTIVE_COMPILATION_CONDITIONS = {swift_cond};",
                 f"\t\t\t\tSWIFT_OPTIMIZATION_LEVEL = {swift_opt};",
                 "\t\t\t\tSWIFT_VERSION = 6.0;",
