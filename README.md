@@ -1,60 +1,165 @@
-# DevLook
+<div align="center">
+  <img src="./App/Assets.xcassets/AppIcon.appiconset/icon_128x128@2x.png" width="96" height="96" alt="DevLook Icon" />
+  <h1>DevLook</h1>
+  <p><strong>Native Quick Look for Developers on macOS 15+</strong></p>
+  <p>
+    <strong>English</strong> · <a href="./README.zh-CN.md"><strong>简体中文</strong></a>
+  </p>
+  <p>
+    <img src="https://img.shields.io/badge/Platform-macOS%2015.0%2B-000000?logo=apple&logoColor=white" alt="macOS 15.0+" />
+    <img src="https://img.shields.io/badge/Swift-6.0-F05138?logo=swift&logoColor=white" alt="Swift 6.0" />
+    <img src="https://img.shields.io/badge/Syntax-Tree--sitter-10B981" alt="Tree-sitter" />
+    <img src="https://img.shields.io/badge/i18n-English%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-6366F1" alt="Bilingual i18n" />
+    <img src="https://img.shields.io/badge/License-MIT-F43F5E" alt="MIT License" />
+  </p>
+</div>
 
-**Quick Look for Developers on macOS 15+** — Press **Space** in Finder to preview source code, dotfiles, extensionless developer files (`Dockerfile`, `Makefile`, `.env`), multi-dot wrapper files (`config.json.example`, `abc.txt.bak`), and GitHub Flavored Markdown.
+Press **Space** in Finder to instantly preview **source code**, **dotfiles** (`.env`, `.zshrc`, `.cursorrules`), **extensionless developer files** (`Dockerfile`, `Makefile`, `Justfile`), **multi-dot config wrappers** (`config.json.example`, `.env.local`, `abc.txt.bak`), and **GitHub Flavored Markdown** — powered by modern macOS Quick Look App Extensions (`.appex`), Tree-sitter AST highlighting, and a memory-safe streaming reader.
 
 ---
 
-## Key Features
+## ✨ Why DevLook?
 
-- **Dual Quick Look App Extensions (`.appex`)**
-  - **`DevLook — Code & Dotfiles`**: Syntax highlighting for source code, YAML/JSON/TOML, dotfiles, extensionless text files, and multi-dot wrapper files.
-  - **`DevLook — Markdown`**: Rendered GFM Markdown (tables, task lists, Tree-sitter highlighted fenced code blocks) with an instant **Rendered / Source** toggle bar inside the Quick Look popup. Can be toggled off independently in **System Settings → General → Login Items & Extensions → Quick Look** if you prefer Typora or iA Writer for `.md`.
-- **Multi-Dot Wrapper Extension Stripping**
-  - Pre-declares common wrapper suffixes (`.example`, `.sample`, `.template`, `.bak`, `.dist`, `.orig`, `.old`, `.local`, etc.) in `UTImportedTypeDeclarations` and strips them iteratively (`config.json.example → JSON`, `Dockerfile.sample → Dockerfile`, `abc.txt.bak → Plain Text`), guarded by an 8 KB binary header sniffer so binary backups (`photo.png.bak`) never render garbled text.
-- **Memory-Safe Streaming Reader**
-  - Reads files via `FileHandle` in bounded chunks (default **512 KB**, configurable up to 2 MB) with multi-byte UTF-8 boundary trimming so large logs never hit Quick Look's memory ceiling.
-- **Clean, Subtraction-First Host App + Bilingual i18n**
-  - Only three focused sections: **Appearance**, **Rules**, and **Preview** (drag-and-drop playground with live UTI & wrapper-stripping diagnostics).
-  - Native English (`en`) and Simplified Chinese (`zh-Hans`) localization via Xcode String Catalogs (`.xcstrings`).
+Since macOS Sequoia (15.0) completely removed legacy `.qlgenerator` plugins, pressing **Space** on everyday developer files in Finder often shows nothing more than a blank icon:
+
+- **Dotfiles & extensionless files** (`Dockerfile`, `Makefile`, `.env`, `.gitignore`, `.zshrc`) have no recognized system text UTI.
+- **Multi-dot config templates & backups** (`config.json.example`, `docker-compose.yml.bak`, `.env.production.local`) lose their inner syntax type because macOS only inspects the outermost suffix.
+- **TypeScript `.ts` / `.mts` files** are misclassified by macOS as MPEG-2 transport video streams (`public.mpeg-2-transport-stream`).
+- **Multi-hundred-megabyte `.log` / `.jsonl` files** crash traditional Quick Look plugins due to macOS's strict ~100 MB extension memory ceiling.
+
+**DevLook** solves every one of these edge cases natively within Apple's sandboxed App Extension architecture.
 
 ---
 
-## Project Architecture
+## 🚀 Key Features
+
+### 1. Independent Dual Quick Look Extensions (`.appex`)
+DevLook bundles two separate Quick Look extensions that can be toggled independently in **System Settings → General → Login Items & Extensions → Quick Look**:
+- **`DevLook — Code & Dotfiles`**: Syntax highlighting for 150+ source code extensions, JSON/YAML/TOML configs, dotfiles, extensionless build files, and multi-dot wrapper files.
+- **`DevLook — Markdown`**: Clean GitHub Flavored Markdown rendering (tables, task lists, blockquotes, and Tree-sitter highlighted fenced code blocks) with a live **Rendered / Source** toggle bar right inside the Quick Look window.
+  > Already have Typora, iA Writer, or another Markdown Quick Look provider? Simply uncheck **`DevLook — Markdown`** in System Settings while keeping **`DevLook — Code & Dotfiles`** active.
+
+### 2. Multi-Dot Wrapper Extension Stripping + Binary Header Guard
+- Pre-declares **21 common wrapper suffixes** in `UTImportedTypeDeclarations` (`.example`, `.sample`, `.template`, `.tmpl`, `.tpl`, `.bak`, `.backup`, `.dist`, `.orig`, `.old`, `.local`, `.default`, `.save`, `.disabled`, `.in`, `.dev`, `.development`, `.prod`, `.production`, `.staging`, `.test`).
+- Iteratively strips outer wrapper extensions to highlight by the true inner format:
+  - `config.json.example` → **JSON**
+  - `Dockerfile.sample` → **Dockerfile**
+  - `.env.production.local` → **Dotenv / Config**
+  - `notes.txt.bak` → **Plain Text**
+- Protected by an **8 KB binary header sniffer** (magic signatures + NUL/control-byte ratio check) so binary backups like `photo.png.bak` or `archive.zip.old` are safely skipped instead of rendering garbled bytes.
+
+### 3. Smart `.ts` / `.mts` Dual-Mode Support (TypeScript + MPEG-TS Video)
+macOS assigns bare `.ts` and `.mts` files to `public.mpeg-2-transport-stream` and `public.avchd-mpeg-2-transport-stream`. DevLook claims both UTIs in `CodePreviewExtension` and inspects the first 8 KB (including 188-byte `0x47` MPEG-TS sync packets) before rendering:
+- **UTF-8 TypeScript source** → highlighted with Tree-sitter TypeScript.
+- **Binary MPEG-TS video stream** → seamlessly played inline using macOS native `AVPlayerView`.
+
+### 4. Hybrid Tree-sitter + Zero-Lag Lexical Highlighting
+- **18 Tree-sitter AST Grammars**: Swift, Rust, Go, Python, JavaScript (+ JSX), TypeScript, TSX, JSON (`jsonc`, `json5`, `jsonl`, `xcstrings`), YAML, TOML, Markdown, Shell (`bash`, `zsh`), HTML / XML (`plist`, `vue`, `svelte`, `astro`), CSS (`scss`, `less`), C, C++ / Shaders (`metal`, `glsl`, `hlsl`, `cu`), Ruby (`Gemfile`, `Podfile`, `Brewfile`), and Dockerfile (`Containerfile`).
+- **Fast Lexical Highlighters**: Tailored highlighters for Dotenv / INI / Config (`.env`, `.gitconfig`, `.editorconfig`, `.xcconfig`), Makefiles (`Makefile`, `Justfile`, `CMakeLists.txt`, `meson.build`), SQL / GraphQL / Prisma, Diff / Patch, and 50+ C-family / JVM / .NET / infrastructure formats (`Java`, `Kotlin`, `C#`, `Dart`, `Zig`, `Terraform/HCL`, `Nix`, `Protobuf`, `Elixir`, `Lua`, etc.).
+- **Minified Bundle Protection**: Caps inline syntax `<span>` output at `25,000` spans per preview so single-line `.min.js` or `.js.map` files render without WebKit layout stalls.
+
+### 5. Memory-Safe Streaming File Reader (`SafeFileReader`)
+- Streams only the head of large files in 64 KB `FileHandle` chunks up to a configurable threshold (**256 KB / 512 KB default / 1 MB / 2 MB**), staying safely under Quick Look's ~100 MB memory ceiling.
+- Auto-detects **UTF-8** (with/without BOM), **UTF-16 LE/BE**, **Windows-1252**, and **ISO-8859-1**, with multi-byte UTF-8 boundary trimming so truncated CJK characters or emoji are never sliced mid-codepoint.
+
+### 6. Focused SwiftUI Host App & Native Bilingual UI
+Built with a subtraction-first design and full **English (`en`)** & **Simplified Chinese (`zh-Hans`)** localization via Xcode String Catalogs (`.xcstrings`):
+- **Appearance**: 6 color themes (`System Auto`, `GitHub Light`, `GitHub Dark`, `Nord`, `Dracula`, `Solarized Light`), 4 monospace font stacks (`SF Mono`, `Menlo`, `JetBrains Mono`, `Fira Code`), font size (`11–20 pt`), line numbers, soft word wrap, tab width (`2 / 4 / 8`), default Markdown view, and truncation limit.
+- **Rules**: Quick shortcut to macOS Quick Look Extension Settings & `qlmanage -r`, per-suffix wrapper toggles + custom wrapper suffixes, custom filename/extension → language rules (e.g. `.myconf → YAML`, `Jenkinsfile → Code`), and ignored extensions (fall back to macOS native Quick Look, e.g. `.csv`).
+- **Preview Playground**: Built-in presets plus drag-and-drop from Finder to inspect live syntax highlighting, stripped wrapper chains, detected macOS UTIs, file size, and encoding.
+
+---
+
+## 📦 Supported Formats Overview
+
+| Category | Representative Formats & Filenames | Engine |
+| :--- | :--- | :--- |
+| **Web & Frontend** | `.js`, `.mjs`, `.cjs`, `.jsx`, `.ts`, `.mts`, `.cts`, `.tsx`, `.html`, `.css`, `.scss`, `.less`, `.vue`, `.svelte`, `.astro` | Tree-sitter |
+| **Systems & Native** | `.swift`, `Package.swift`, `.rs`, `.go`, `go.mod`, `.c`, `.h`, `.cpp`, `.hpp`, `.m`, `.mm`, `.metal`, `.glsl`, `.hlsl`, `.zig` | Tree-sitter / Lexical |
+| **Backend & Scripting** | `.py`, `.pyi`, `BUILD.bazel`, `.rb`, `Gemfile`, `Podfile`, `Brewfile`, `.sh`, `.bash`, `.zsh`, `.fish`, `.java`, `.kt`, `.cs`, `.dart`, `.php`, `.lua`, `.ex` | Tree-sitter / Lexical |
+| **Data & Config** | `.json`, `.jsonc`, `.json5`, `.jsonl`, `.xcstrings`, `.yaml`, `.yml`, `.toml`, `Cargo.toml`, `pyproject.toml`, `.plist`, `.xml`, `.svg` | Tree-sitter |
+| **Dotfiles & AI Rules** | `.env`, `.gitignore`, `.gitconfig`, `.editorconfig`, `.npmrc`, `.zshrc`, `.bashrc`, `.vimrc`, `.clang-format`, `.cursorrules`, `.windsurfrules`, `CLAUDE.md`, `AGENTS.md` | Tree-sitter / Lexical |
+| **Build, Infra & Schema** | `Dockerfile`, `Containerfile`, `Makefile`, `Justfile`, `CMakeLists.txt`, `.tf`, `.tfvars`, `.hcl`, `.nix`, `.proto`, `.sql`, `.graphql`, `.prisma`, `.diff`, `.patch` | Tree-sitter / Lexical |
+| **Markdown & Docs** | `.md`, `.markdown`, `.mdx`, `.rmd`, `.qmd`, `README.md`, `CHANGELOG.md` | `swift-markdown` + Tree-sitter |
+| **Multi-Dot Wrappers** | `*.example`, `*.sample`, `*.template`, `*.tmpl`, `*.tpl`, `*.bak`, `*.backup`, `*.dist`, `*.orig`, `*.old`, `*.local`, `*.default`, `*.dev`, `*.prod`, `*.staging`, `*.test` | Iterative Stripper + 8 KB Sniffer |
+
+---
+
+## 🛠️ Build, Test & Install
+
+### Requirements
+- **macOS 15.0 (Sequoia)** or later
+- **Xcode 16.0+** with Swift 6.0 toolchain
+
+### Quick Start (From Source)
+
+```bash
+# Clone the repository
+git clone https://github.com/ShiFangJuMie/DevLook.git
+cd DevLook
+
+# Run DevLookCore & WebKit rendering unit tests
+make test
+
+# Build Release DevLook.app (native arch), install to /Applications/DevLook.app,
+# register with LaunchServices / PlugInKit, and reload Quick Look
+make build
+```
+
+> **Note:** Launch **`/Applications/DevLook.app`** once after installation if macOS has not yet activated the extensions, or check **System Settings → General → Login Items & Extensions → Quick Look**.
+
+### Useful `Makefile` Targets
+
+| Command | Description |
+| :--- | :--- |
+| `make build` | Build native-architecture Release `DevLook.app`, copy to `/Applications`, and activate Quick Look extensions |
+| `make build-universal` | Build Universal Binary (`arm64` + `x86_64`) Release `DevLook.app` for distribution |
+| `make build-only` | Build Release `DevLook.app` without copying to `/Applications` (ideal for CI) |
+| `make test` | Run `DevLookCore` Swift Package unit tests (uses external cache/scratch to keep repo clean) |
+| `make generate` | Regenerate `Info.plist` UTI tables and `DevLook.xcodeproj` from `Config/formats.json` |
+| `make reset-ql` | Restart Quick Look extensions, re-enable via `pluginkit`, and flush `qlmanage -r` cache |
+| `make clean` | Clean local build artifacts |
+
+---
+
+## 🏗️ Project Architecture
 
 ```text
 DevLook/
-├── Config/formats.json               # Single source of truth for wrapper suffixes & UTI declarations
+├── Config/
+│   └── formats.json                  # Single source of truth for wrapper suffixes & UTI declarations
 ├── scripts/
-│   ├── build.sh                      # Builds Release app, copies to /Applications & activates Quick Look
-│   ├── generate_project.py           # Generates Info.plist UTI tables & DevLook.xcodeproj
-│   └── generate_icon.swift           # Generates macOS AppIcon.appiconset PNGs
-├── Packages/DevLookCore/             # Shared Swift 6 package (SafeFileReader, LanguageDetector,
-│                                     # Tree-sitter CodeHighlighter, MarkdownHTMLRenderer, SettingsStore)
-├── App/                              # DevLook.app SwiftUI host application + .xcstrings catalogs
+│   ├── build.sh                      # Builds Release app, installs to /Applications & activates PlugInKit
+│   ├── generate_project.py           # Generates Info.plist UTI tables & DevLook.xcodeproj from formats.json
+│   └── generate_icon.swift           # Generates macOS AppIcon.appiconset PNG assets
+├── Packages/DevLookCore/             # Shared Swift 6 dynamic framework
+│   ├── Sources/DevLookCore/
+│   │   ├── FileReading/              # SafeFileReader (64 KB chunked streaming, 8 KB binary sniffer, UTF-8 trim)
+│   │   ├── Detection/                # LanguageCatalog & iterative wrapper-stripping LanguageDetector
+│   │   ├── Highlighting/             # SwiftTreeSitter AST engine + fast LexicalHighlighter
+│   │   ├── Rendering/                # GFM MarkdownHTMLRenderer, ThemePalette & PreviewDocumentBuilder
+│   │   ├── Settings/                 # App Group shared SettingsStore
+│   │   └── UI/                       # Shared WKWebView PreviewWebContainerView
+│   └── Tests/DevLookCoreTests/       # Core & WebKit DOM rendering tests
+├── App/                              # DevLook.app SwiftUI host app (Appearance, Rules, Preview) + .xcstrings
 └── Extensions/
-    ├── CodePreviewExtension/         # QLPreviewingController for code, dotfiles & wrapper suffixes
-    └── MarkdownPreviewExtension/     # QLPreviewingController for GFM Markdown (Rendered <-> Source)
+    ├── CodePreviewExtension/         # QLPreviewingController for code, dotfiles, wrappers & .ts dual-mode
+    └── MarkdownPreviewExtension/     # QLPreviewingController for GFM Markdown (Rendered <-> Source toggle)
 ```
 
 ---
 
-## Build, Test & Install
+## 🔧 Troubleshooting
 
-```bash
-# Run core & WebKit DOM unit tests
-make test
+- **Finder still shows a blank icon after installing:**
+  Run `make reset-ql` (or `qlmanage -r` in Terminal), then verify both **`DevLook — Code & Dotfiles`** and **`DevLook — Markdown`** are enabled in **System Settings → General → Login Items & Extensions → Quick Look**.
+- **Handing `.md` previews over to another app (e.g. Typora / iA Writer):**
+  Open **System Settings → General → Login Items & Extensions → Quick Look** and toggle off **`DevLook — Markdown`**. Your code and dotfile previews will continue working unaffected.
+- **Skipping a specific extension (e.g. `.csv` or `.log`) back to macOS default Quick Look:**
+  Open **DevLook → Rules → Ignored Extensions** and add `csv` or `log`.
 
-# Build Release DevLook.app, copy to /Applications/DevLook.app, and activate Quick Look extensions
-make build
-# (or run ./scripts/build.sh directly; pass --no-install for CI builds without copying to /Applications)
-```
+---
 
-## Smart `.ts` / `.mts` Dual-Mode Support (TypeScript + MPEG-TS Video)
+## 📄 License
 
-macOS maps bare `.ts` and `.mts` files to `public.mpeg-2-transport-stream` and `public.avchd-mpeg-2-transport-stream`. DevLook claims both UTIs in `CodePreviewExtension` and performs an 8 KB header sniff before rendering:
-- **UTF-8 TypeScript source** → highlighted with Tree-sitter TypeScript.
-- **Binary MPEG-TS video stream** → automatically played inline with macOS native `AVPlayerView`.
-
-## License
-
-MIT
+Released under the [MIT License](./LICENSE).
