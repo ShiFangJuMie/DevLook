@@ -7,9 +7,12 @@ all: test build
 generate:
 	python3 scripts/generate_project.py
 
-# Uses Xcode's shared DerivedData & global SwiftPM cache (no duplicate .build folder inside repo)
+# Uses shared global SwiftPM cache & scratch path outside the repo (keeps project directory ~2 MB)
+SWIFTPM_CACHE := $(HOME)/Library/Caches/org.swift.swiftpm
+SWIFTPM_SCRATCH := $(HOME)/Library/Developer/Xcode/DerivedData/DevLookCore-SwiftPM
+
 test:
-	xcodebuild test -project DevLook.xcodeproj -scheme DevLookCore -destination "platform=macOS,arch=$(HOST_ARCH)"
+	swift test --package-path Packages/DevLookCore --scratch-path "$(SWIFTPM_SCRATCH)" --cache-path "$(SWIFTPM_CACHE)"
 
 # Builds Release DevLook.app and automatically installs it to /Applications/DevLook.app
 build:
@@ -30,6 +33,7 @@ reset-ql:
 clean:
 	rm -rf build Packages/DevLookCore/.build
 
-# Cleans Xcode's DerivedData for DevLook as well
+# Cleans Xcode's DerivedData and SwiftPM scratch for DevLook as well
 clean-derived: clean
+	rm -rf "$(SWIFTPM_SCRATCH)"
 	xcodebuild clean -project DevLook.xcodeproj -scheme DevLook -configuration Release
