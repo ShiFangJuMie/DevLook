@@ -8,6 +8,7 @@ CONFIGURATION="${CONFIGURATION:-Release}"
 INSTALL_DIR="${INSTALL_DIR:-/Applications}"
 DEST_APP="$INSTALL_DIR/DevLook.app"
 SKIP_INSTALL="${SKIP_INSTALL:-0}"
+UNIVERSAL="${UNIVERSAL:-0}"
 HOST_ARCH="$(uname -m)"
 DESTINATION="platform=macOS,arch=$HOST_ARCH"
 
@@ -18,18 +19,28 @@ for arg in "$@"; do
     --no-install)
       SKIP_INSTALL=1
       ;;
+    --universal)
+      UNIVERSAL=1
+      DESTINATION="generic/platform=macOS"
+      ;;
     --debug)
       CONFIGURATION="Debug"
       ;;
   esac
 done
 
-echo "==> Building DevLook ($CONFIGURATION) using shared Xcode DerivedData..."
+ONLY_ACTIVE_SETTING="YES"
+if [[ "$UNIVERSAL" == "1" ]]; then
+  ONLY_ACTIVE_SETTING="NO"
+fi
+
+echo "==> Building DevLook ($CONFIGURATION, ONLY_ACTIVE_ARCH=$ONLY_ACTIVE_SETTING)..."
 xcodebuild \
   -project DevLook.xcodeproj \
   -scheme DevLook \
   -configuration "$CONFIGURATION" \
   -destination "$DESTINATION" \
+  ONLY_ACTIVE_ARCH="$ONLY_ACTIVE_SETTING" \
   build
 
 TARGET_BUILD_DIR="$(
@@ -38,6 +49,7 @@ TARGET_BUILD_DIR="$(
     -scheme DevLook \
     -configuration "$CONFIGURATION" \
     -destination "$DESTINATION" \
+    ONLY_ACTIVE_ARCH="$ONLY_ACTIVE_SETTING" \
     -showBuildSettings 2>/dev/null \
   | awk -F' = ' '/ TARGET_BUILD_DIR / {print $2; exit}'
 )"

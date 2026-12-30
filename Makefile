@@ -1,4 +1,4 @@
-.PHONY: all generate test build build-only install reset-ql clean clean-derived
+.PHONY: all generate test build build-universal build-only install reset-ql clean clean-derived
 
 HOST_ARCH := $(shell uname -m)
 
@@ -14,9 +14,13 @@ SWIFTPM_SCRATCH := $(HOME)/Library/Developer/Xcode/DerivedData/DevLookCore-Swift
 test:
 	swift test --package-path Packages/DevLookCore --scratch-path "$(SWIFTPM_SCRATCH)" --cache-path "$(SWIFTPM_CACHE)"
 
-# Builds Release DevLook.app and automatically installs it to /Applications/DevLook.app
+# Builds native-arch Release DevLook.app and installs to /Applications/DevLook.app
 build:
 	./scripts/build.sh
+
+# Builds Universal Binary (arm64 + x86_64) for public distribution
+build-universal:
+	./scripts/build.sh --universal
 
 build-only:
 	./scripts/build.sh --no-install
