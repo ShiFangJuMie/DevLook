@@ -1,0 +1,66 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v1.1.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  package-and-release:
+    name: Build & Publish macOS arm64 Release
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Resolve version
+        id: meta
+        run: |
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          VERSION="${TAG#v}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Run unit tests
+        run: make test
+
+      - name: Build & package DMG + ZIP (arm64)
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          chmod +x scripts/build.sh scripts/package_dmg.sh
+          ./scripts/package_dmg.sh
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: DevLook ${{ steps.meta.outputs.tag }}
+          generate_release_notes: true
+          body: |
+            ### Installation (Apple Silicon · macOS 15.0+)
+
+            1. Download **`DevLook-${{ steps.meta.outputs.version }}-arm64.dmg`** and drag **`DevLook.app`** into `/Applications`.
+            2. Because DevLook is an independent open-source app signed ad-hoc (without a paid Apple Developer ID), clear the macOS quarantine flag once after copying:
+               ```bash
+               xattr -cr /Applications/DevLook.app
+               ```
+            3. Launch **`DevLook.app`** once, then enable **DevLook — Code & Dotfiles** and **DevLook — Markdown** in **System Settings → General → Login Items & Extensions → Quick Look** (and run `qlmanage -r` if Finder caches old icons).
+
+            > Or install via Homebrew Cask:
+            > ```bash
+            > brew install --cask --no-quarantine https://raw.githubusercontent.com/ShiFangJuMie/DevLook/main/Casks/devlook.rb
+            > ```
+          files: |
+            dist/DevLook-*.dmg
+            dist/DevLook-*.zip
+            dist/SHA256SUMS.txt

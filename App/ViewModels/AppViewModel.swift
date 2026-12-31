@@ -116,6 +116,12 @@ public struct SamplePreset: Identifiable, Equatable, Sendable {
             id: "readme-md",
             filename: "README.md",
             content: """
+            ---
+            title: DevLook Guide
+            platform: macOS 15+
+            tags: [quicklook, tree-sitter, swift]
+            ---
+
             # DevLook — Quick Look for Developers
 
             Press **Space** in Finder to inspect code, dotfiles, multi-dot templates, and Markdown.
@@ -140,6 +146,49 @@ public struct SamplePreset: Identifiable, Equatable, Sendable {
                 }
             }
             ```
+            """
+        ),
+        SamplePreset(
+            id: "notebook-ipynb",
+            filename: "metrics.ipynb",
+            content: """
+            {
+              "nbformat": 4,
+              "nbformat_minor": 5,
+              "metadata": {
+                "kernelspec": {
+                  "display_name": "Python 3",
+                  "language": "python",
+                  "name": "python3"
+                }
+              },
+              "cells": [
+                {
+                  "cell_type": "markdown",
+                  "metadata": {},
+                  "source": [
+                    "## Quick Look Latency Check\\n",
+                    "Inspecting **p50 / p95** render times across sample files."
+                  ]
+                },
+                {
+                  "cell_type": "code",
+                  "execution_count": 1,
+                  "metadata": {},
+                  "source": [
+                    "latencies_ms = [12, 15, 18, 21, 24]\\n",
+                    "print(f\\"median={latencies_ms[2]}ms, max={max(latencies_ms)}ms\\")"
+                  ],
+                  "outputs": [
+                    {
+                      "output_type": "stream",
+                      "name": "stdout",
+                      "text": ["median=18ms, max=24ms\\n"]
+                    }
+                  ]
+                }
+              ]
+            }
             """
         ),
     ]

@@ -132,13 +132,20 @@ public enum PreviewDocumentBuilder {
         locale: PreviewLocale = .current()
     ) throws -> PreviewPayload {
         // Keep .svg / public.svg-image on macOS's native vector graphic Quick Look previewer
-        if fileURL.pathExtension.lowercased() == "svg" {
+        let lowerExt = fileURL.pathExtension.lowercased()
+        if lowerExt == "svg" {
             throw SafeFileReadError.excludedSystemType("SVG vector image")
         }
-        if let contentType = (try? fileURL.resourceValues(forKeys: [.contentTypeKey]))?.contentType,
-           contentType.conforms(to: .svg)
-        {
-            throw SafeFileReadError.excludedSystemType("SVG vector image")
+        if lowerExt == "csv" || lowerExt == "tsv" {
+            throw SafeFileReadError.excludedSystemType("CSV / TSV table")
+        }
+        if let contentType = (try? fileURL.resourceValues(forKeys: [.contentTypeKey]))?.contentType {
+            if contentType.conforms(to: .svg) {
+                throw SafeFileReadError.excludedSystemType("SVG vector image")
+            }
+            if contentType.conforms(to: .commaSeparatedText) || contentType.conforms(to: .tabSeparatedText) {
+                throw SafeFileReadError.excludedSystemType("CSV / TSV table")
+            }
         }
         if let matchedIgnore = settings.isFileIgnored(filename: fileURL.lastPathComponent) {
             throw SafeFileReadError.excludedBySettings(pattern: matchedIgnore)
@@ -153,6 +160,18 @@ public enum PreviewDocumentBuilder {
             firstLine: firstLine,
             settings: settings
         )
+
+        if readResult.isDecodedBinaryPlist,
+           detection.language.id == "plaintext",
+           let xmlLang = LanguageCatalog.language(forID: "html")
+        {
+            detection = LanguageDetectionResult(
+                language: xmlLang,
+                matchSource: detection.matchSource,
+                strippedWrappers: detection.strippedWrappers,
+                effectiveFilename: detection.effectiveFilename
+            )
+        }
 
         if forceMarkdownMode, let mdLang = LanguageCatalog.language(forID: "markdown") {
             detection = LanguageDetectionResult(
@@ -203,9 +222,10 @@ public enum PreviewDocumentBuilder {
     ) -> String {
         let strings = LocalizedBarStrings(locale: locale)
         let highlighted = CodeHighlighter.highlight(code: text, language: language)
-        let codeTableHTML = buildCodeTableHTML(
+        let codeViewHTML = buildCodeViewHTML(
             lineHTMLs: highlighted.lineHTMLs,
             showLineNumbers: settings.showLineNumbers,
+            fontSize: settings.fontSize,
             emptyLabel: strings.emptyFile
         )
 
@@ -213,10 +233,75 @@ public enum PreviewDocumentBuilder {
             ? MarkdownHTMLRenderer.renderHTMLBody(markdownSource: text)
             : nil
 
-        let defaultMarkdownView = settings.markdownDefaultMode == .rendered ? "rendered" : "source"
+        let notebookHTML: String? = (!metadata.isMarkdown && !metadata.isTruncated && language.id == "ipynb")
+            ? NotebookHTMLRenderer.renderHTMLBody(
+                notebookJSON: text,
+                labels: NotebookHTMLRenderer.RenderLabels(
+                    cellsCount: strings.cellsCount,
+                    omittedCellsNotice: strings.omittedCellsNotice
+                )
+            )
+            : nil
+
+        let jsonTreeHTML: String? = (!metadata.isMarkdown && !metadata.isTruncated && language.id == "json")
+            ? JSONPreviewRenderer.renderTreeHTML(
+                source: text,
+                effectiveFilename: metadata.effectiveFilename,
+                labels: JSONPreviewRenderer.RenderLabels(
+                    expandAll: strings.expandAllButton,
+                    collapseAll: strings.collapseAllButton,
+                    copyPathTitle: strings.copyJsonPathTitle,
+                    copiedPathPrefix: strings.copiedFeedback,
+                    keysCount: strings.keysCount,
+                    itemsCount: strings.itemsCount,
+                    recordsCount: strings.recordsCount
+                )
+            )
+            : nil
+
+        enum DualViewKind {
+            case markdown(String)
+            case notebook(String)
+            case jsonTree(String)
+        }
+
+        let dualView: DualViewKind?
+        if let mdBody = markdownHTML {
+            dualView = .markdown(mdBody)
+        } else if let nbBody = notebookHTML {
+            dualView = .notebook(nbBody)
+        } else if let treeBody = jsonTreeHTML {
+            dualView = .jsonTree(treeBody)
+        } else {
+            dualView = nil
+        }
+
+        let initialViewMode: String
+        switch dualView {
+        case .markdown:
+            initialViewMode = settings.markdownDefaultMode == .rendered ? "rendered" : "source"
+        case .notebook, .jsonTree:
+            initialViewMode = "rendered"
+        case nil:
+            initialViewMode = "source"
+        }
+
         let themeRules = ThemePalette.cssThemeRules(for: settings.theme)
         let wrapInitialActive = settings.wordWrap ? " active" : ""
-        let bodyWrapClass = settings.wordWrap ? " class=\"wrap-lines\"" : ""
+        let wrapHiddenAttr = initialViewMode == "source" ? "" : " hidden"
+        let sourceWrapClass = settings.wordWrap ? " wrap-lines" : ""
+
+        let copyButtonHTML: String
+        if metadata.isTruncated {
+            copyButtonHTML = ""
+        } else {
+            copyButtonHTML = """
+            <button type="button" id="btn-copy" class="copy-btn" onclick="copyAll()">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8.5" height="8.5" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 5V3.4C10.5 2.63 9.87 2 9.1 2H3.4C2.63 2 2 2.63 2 3.4V9.1C2 9.87 2.63 10.5 3.4 10.5H5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+              <span id="copy-label">\(HTMLTextEscaper.escape(strings.copyButton))</span>
+            </button>
+            """
+        }
 
         let wrapperHintHTML: String
         if !metadata.strippedWrappers.isEmpty {
@@ -242,12 +327,19 @@ public enum PreviewDocumentBuilder {
         }
 
         let toggleSegmentHTML: String
-        if metadata.isMarkdown {
-            let renderedActive = defaultMarkdownView == "rendered" ? " active" : ""
-            let sourceActive = defaultMarkdownView == "source" ? " active" : ""
+        if let dualView {
+            let renderedActive = initialViewMode == "rendered" ? " active" : ""
+            let sourceActive = initialViewMode == "source" ? " active" : ""
+            let primaryTabLabel: String
+            switch dualView {
+            case .jsonTree:
+                primaryTabLabel = strings.treeTab
+            case .markdown, .notebook:
+                primaryTabLabel = strings.renderedTab
+            }
             toggleSegmentHTML = """
             <div class="mode-switch" role="tablist" aria-label="\(HTMLTextEscaper.escape(strings.markdownViewModeAriaLabel))">
-              <button type="button" id="btn-rendered" class="seg-btn\(renderedActive)" onclick="setMode('rendered')">\(HTMLTextEscaper.escape(strings.renderedTab))</button>
+              <button type="button" id="btn-rendered" class="seg-btn\(renderedActive)" onclick="setMode('rendered')">\(HTMLTextEscaper.escape(primaryTabLabel))</button>
               <button type="button" id="btn-source" class="seg-btn\(sourceActive)" onclick="setMode('source')">\(HTMLTextEscaper.escape(strings.sourceTab))</button>
             </div>
             """
@@ -256,21 +348,28 @@ public enum PreviewDocumentBuilder {
         }
 
         let mainContentHTML: String
-        if let mdBody = markdownHTML {
-            let mdHidden = defaultMarkdownView == "rendered" ? "" : " hidden"
-            let srcHidden = defaultMarkdownView == "source" ? "" : " hidden"
+        if let dualView {
+            let primaryHidden = initialViewMode == "rendered" ? "" : " hidden"
+            let srcHidden = initialViewMode == "source" ? "" : " hidden"
+            let primaryPaneHTML: String
+            switch dualView {
+            case .markdown(let mdBody):
+                primaryPaneHTML = "<main id=\"pane-rendered\" class=\"markdown-body\"\(primaryHidden)>\n\(mdBody)\n</main>"
+            case .notebook(let nbBody):
+                primaryPaneHTML = "<main id=\"pane-rendered\" class=\"notebook-pane\"\(primaryHidden)>\n\(nbBody)\n</main>"
+            case .jsonTree(let treeBody):
+                primaryPaneHTML = "<main id=\"pane-rendered\" class=\"json-pane\"\(primaryHidden)>\n\(treeBody)\n</main>"
+            }
             mainContentHTML = """
-            <main id="pane-rendered" class="markdown-body"\(mdHidden)>
-            \(mdBody)
-            </main>
-            <section id="pane-source" class="code-container"\(srcHidden)>
-            \(codeTableHTML)
+            \(primaryPaneHTML)
+            <section id="pane-source" class="code-container\(sourceWrapClass)"\(srcHidden)>
+            \(codeViewHTML)
             </section>
             """
         } else {
             mainContentHTML = """
-            <main id="pane-source" class="code-container">
-            \(codeTableHTML)
+            <main id="pane-source" class="code-container\(sourceWrapClass)">
+            \(codeViewHTML)
             </main>
             """
         }
@@ -313,6 +412,7 @@ public enum PreviewDocumentBuilder {
           position: sticky;
           top: 0;
           z-index: 20;
+          contain: layout style;
           display: flex;
           align-items: center;
           justify-content: space-between;
@@ -428,40 +528,49 @@ public enum PreviewDocumentBuilder {
           overflow-x: auto;
           padding: 10px 0 18px 0;
         }
-        table.code-table {
-          width: 100%;
-          border-collapse: collapse;
+        .code-view {
           font-family: \(settings.fontFamily.cssFontStack);
           font-size: \(settings.fontSize)px;
           line-height: 1.55;
           tab-size: \(settings.tabWidth);
         }
-        table.code-table td {
-          padding: 0;
-          vertical-align: top;
+        .code-chunk {
+          content-visibility: auto;
+          contain: layout style;
+          min-width: 100%;
+          width: max-content;
         }
-        td.ln {
-          width: 1%;
-          min-width: 44px;
-          padding: 0 12px 0 14px !important;
-          text-align: right;
-          color: var(--gutter);
-          user-select: none;
-          -webkit-user-select: none;
-          font-variant-numeric: tabular-nums;
-          white-space: nowrap;
+        .code-container.wrap-lines .code-chunk {
+          width: 100%;
+          min-width: 0;
         }
-        td.lc {
-          padding: 0 16px 0 4px !important;
+        .cl {
+          position: relative;
+          display: block;
+          min-height: 1.55em;
+          padding: 0 16px 0 var(--gutter-w, 56px);
           white-space: pre;
         }
-        body.wrap-lines td.lc {
+        .code-view.no-gutter .cl {
+          padding-left: 16px;
+        }
+        .code-view:not(.no-gutter) .cl::before {
+          content: attr(data-ln);
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: calc(var(--gutter-w, 56px) - 14px);
+          text-align: right;
+          color: var(--gutter);
+          font-variant-numeric: tabular-nums;
+          user-select: none;
+          -webkit-user-select: none;
+          pointer-events: none;
+        }
+        .code-container.wrap-lines .cl {
           white-space: pre-wrap;
           overflow-wrap: anywhere;
           word-break: break-word;
-        }
-        td.lc.no-gutter {
-          padding-left: 16px !important;
         }
         .empty-state {
           padding: 28px 18px;
@@ -614,10 +723,330 @@ public enum PreviewDocumentBuilder {
           border-radius: 6px;
           padding: 2px 8px;
         }
+        /* Front Matter Card */
+        .frontmatter-card {
+          margin: 0 0 1.4em 0;
+          background: var(--surface);
+          border: 1px solid var(--border);
+          border-radius: 10px;
+          overflow: hidden;
+          font-size: 0.9em;
+        }
+        .frontmatter-head {
+          padding: 6px 12px;
+          border-bottom: 1px solid var(--border);
+          display: flex;
+          align-items: center;
+        }
+        .frontmatter-badge {
+          font-size: 11px;
+          font-weight: 600;
+          color: var(--muted);
+          letter-spacing: 0.01em;
+        }
+        .markdown-body table.frontmatter-table {
+          width: 100%;
+          border-collapse: collapse;
+          margin: 0;
+          font-size: 12.5px;
+        }
+        .markdown-body table.frontmatter-table th.fm-key,
+        .markdown-body table.frontmatter-table td.fm-val {
+          border: none;
+          border-bottom: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+          padding: 6px 12px;
+          text-align: left;
+          vertical-align: top;
+          background: transparent;
+        }
+        .markdown-body table.frontmatter-table tr:last-child th.fm-key,
+        .markdown-body table.frontmatter-table tr:last-child td.fm-val {
+          border-bottom: none;
+        }
+        .markdown-body table.frontmatter-table th.fm-key {
+          width: 24%;
+          min-width: 100px;
+          font-family: \(settings.fontFamily.cssFontStack);
+          font-weight: 500;
+          color: var(--muted);
+          white-space: nowrap;
+        }
+        .fm-pills {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 5px;
+        }
+        .fm-pill {
+          display: inline-block;
+          padding: 1px 7px;
+          border-radius: 999px;
+          background: color-mix(in srgb, var(--accent) 12%, transparent);
+          border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+          color: var(--fg);
+          font-size: 11.5px;
+          line-height: 1.45;
+        }
+        .fm-empty { color: var(--muted); }
+
+        /* Structured JSON Tree */
+        .json-pane {
+          padding: 10px 18px 28px 18px;
+          font-family: \(settings.fontFamily.cssFontStack);
+          font-size: \(settings.fontSize)px;
+          line-height: 1.6;
+        }
+        .json-toolbar {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 10px;
+          margin-bottom: 10px;
+          font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+          font-size: 11.5px;
+          user-select: none;
+          -webkit-user-select: none;
+        }
+        .json-toolbar-actions {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+        }
+        .json-mini-btn {
+          appearance: none;
+          border: 1px solid var(--border);
+          background: var(--surface);
+          color: var(--muted);
+          font: inherit;
+          padding: 2px 9px;
+          border-radius: 6px;
+          cursor: pointer;
+          transition: color 120ms ease-out, border-color 120ms ease-out;
+        }
+        .json-mini-btn:hover {
+          color: var(--fg);
+          border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+        }
+        .json-path-toast {
+          font-family: \(settings.fontFamily.cssFontStack);
+          font-size: 11px;
+          color: var(--accent);
+          opacity: 0;
+          transition: opacity 150ms ease-out;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+        .json-path-toast.visible { opacity: 1; }
+        .json-tree details.jt-node {
+          margin: 1px 0;
+        }
+        .json-tree summary.jt-summary {
+          list-style: none;
+          cursor: pointer;
+          padding: 1px 6px;
+          border-radius: 5px;
+          display: flex;
+          align-items: baseline;
+          gap: 4px;
+          flex-wrap: wrap;
+        }
+        .json-tree summary.jt-summary::-webkit-details-marker { display: none; }
+        .json-tree summary.jt-summary::before {
+          content: "▸";
+          display: inline-block;
+          width: 12px;
+          color: var(--muted);
+          font-size: 10px;
+          transition: transform 110ms ease-out;
+          flex-shrink: 0;
+        }
+        .json-tree details.jt-node[open] > summary.jt-summary::before {
+          transform: rotate(90deg);
+        }
+        .json-tree summary.jt-summary:hover,
+        .json-tree .jt-leaf:hover {
+          background: color-mix(in srgb, var(--fg) 4%, transparent);
+        }
+        .json-tree .jt-children {
+          margin-left: 14px;
+          padding-left: 10px;
+          border-left: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+        }
+        .json-tree .jt-leaf {
+          padding: 1px 6px 1px 18px;
+          border-radius: 5px;
+          display: flex;
+          align-items: baseline;
+          gap: 2px;
+          flex-wrap: wrap;
+        }
+        .jt-key, .jt-idx { cursor: pointer; }
+        .jt-idx { color: var(--muted); font-size: 0.92em; }
+        .jt-colon, .jt-brace { color: var(--muted); }
+        .jt-count {
+          font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+          font-size: 10.5px;
+          color: var(--muted);
+          background: color-mix(in srgb, var(--fg) 6%, transparent);
+          padding: 0 6px;
+          border-radius: 999px;
+          margin-left: 2px;
+        }
+        .jt-str {
+          overflow-wrap: anywhere;
+          word-break: break-word;
+        }
+        .jt-path-btn {
+          appearance: none;
+          border: none;
+          background: transparent;
+          color: var(--muted);
+          font-family: \(settings.fontFamily.cssFontStack);
+          font-size: 10.5px;
+          margin-left: auto;
+          padding: 0 5px;
+          border-radius: 4px;
+          cursor: pointer;
+          opacity: 0;
+          max-width: 40%;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+          transition: opacity 100ms ease-out, color 100ms ease-out;
+        }
+        .json-tree summary.jt-summary:hover > .jt-path-btn,
+        .json-tree .jt-leaf:hover > .jt-path-btn,
+        .jt-path-btn:focus-visible {
+          opacity: 0.85;
+        }
+        .jt-path-btn:hover {
+          color: var(--accent);
+          opacity: 1;
+        }
+
+        /* Jupyter Notebook Preview */
+        .notebook-pane {
+          max-width: 82ch;
+          margin: 0 auto;
+          padding: 18px 24px 40px 24px;
+        }
+        .nb-meta {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 10px;
+          padding: 0 2px 12px 2px;
+          margin-bottom: 14px;
+          border-bottom: 1px solid var(--border);
+          font-size: 12px;
+          color: var(--muted);
+        }
+        .nb-kernel {
+          font-weight: 600;
+          color: var(--fg);
+        }
+        .nb-cell {
+          margin-bottom: 16px;
+        }
+        .nb-md-body {
+          max-width: none;
+          margin: 0;
+          padding: 2px 4px;
+        }
+        .nb-code-frame {
+          background: var(--surface);
+          border: 1px solid var(--border);
+          border-radius: 10px;
+          overflow: hidden;
+        }
+        .nb-prompt {
+          padding: 4px 12px;
+          font-family: \(settings.fontFamily.cssFontStack);
+          font-size: 11px;
+          color: var(--muted);
+          border-bottom: 1px solid var(--border);
+          user-select: none;
+          -webkit-user-select: none;
+        }
+        .nb-code-pre, .nb-raw-pre {
+          margin: 0;
+          padding: 11px 14px;
+          overflow-x: auto;
+          font-family: \(settings.fontFamily.cssFontStack);
+          font-size: \(settings.fontSize)px;
+          line-height: 1.52;
+          tab-size: \(settings.tabWidth);
+        }
+        .nb-raw-pre {
+          background: var(--surface);
+          border: 1px solid var(--border);
+          border-radius: 10px;
+        }
+        .nb-outputs {
+          margin-top: 6px;
+          padding-left: 12px;
+          border-left: 2px solid var(--border);
+          display: flex;
+          flex-direction: column;
+          gap: 6px;
+        }
+        .nb-output pre {
+          margin: 0;
+          padding: 8px 11px;
+          background: color-mix(in srgb, var(--surface) 75%, transparent);
+          border: 1px solid color-mix(in srgb, var(--border) 75%, transparent);
+          border-radius: 7px;
+          overflow-x: auto;
+          font-family: \(settings.fontFamily.cssFontStack);
+          font-size: \(max(11, settings.fontSize - 1))px;
+          line-height: 1.48;
+          white-space: pre-wrap;
+          overflow-wrap: anywhere;
+        }
+        .nb-output.nb-stderr pre {
+          background: var(--warn-bg);
+          border-color: var(--warn-border);
+          color: var(--warn-fg);
+        }
+        .nb-output.nb-error {
+          background: var(--hl-del-bg);
+          border: 1px solid color-mix(in srgb, var(--hl-del-fg) 35%, var(--border));
+          border-radius: 8px;
+          overflow: hidden;
+        }
+        .nb-error-title {
+          padding: 5px 11px;
+          font-family: \(settings.fontFamily.cssFontStack);
+          font-size: 12px;
+          font-weight: 600;
+          color: var(--hl-del-fg);
+          border-bottom: 1px solid color-mix(in srgb, var(--hl-del-fg) 22%, transparent);
+        }
+        .nb-output.nb-error pre {
+          background: transparent;
+          border: none;
+          border-radius: 0;
+          color: var(--hl-del-fg);
+        }
+        .nb-img {
+          display: block;
+          max-width: 100%;
+          height: auto;
+          border-radius: 6px;
+          background: #FFFFFF;
+          padding: 4px;
+          border: 1px solid var(--border);
+        }
+        .nb-omitted {
+          text-align: center;
+          padding: 10px;
+          font-size: 12px;
+          color: var(--muted);
+        }
         [hidden] { display: none !important; }
         </style>
         </head>
-        <body\(bodyWrapClass)>
+        <body>
         <header class="topbar">
           <div class="topbar-left">
             <span class="lang-badge">\(HTMLTextEscaper.escape(metadata.languageDisplayName))</span>
@@ -626,13 +1055,10 @@ public enum PreviewDocumentBuilder {
           </div>
           <div class="topbar-right">
             \(toggleSegmentHTML)
-            <button type="button" id="btn-wrap" class="copy-btn\(wrapInitialActive)" onclick="toggleWrap()">
+            <button type="button" id="btn-wrap" class="copy-btn\(wrapInitialActive)" onclick="toggleWrap()"\(wrapHiddenAttr)>
               <span>\(HTMLTextEscaper.escape(strings.wrapButton))</span>
             </button>
-            <button type="button" id="btn-copy" class="copy-btn" onclick="copyAll()">
-              <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8.5" height="8.5" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 5V3.4C10.5 2.63 9.87 2 9.1 2H3.4C2.63 2 2 2.63 2 3.4V9.1C2 9.87 2.63 10.5 3.4 10.5H5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
-              <span id="copy-label">\(HTMLTextEscaper.escape(strings.copyButton))</span>
-            </button>
+            \(copyButtonHTML)
           </div>
         </header>
         \(truncationBannerHTML)
@@ -643,17 +1069,46 @@ public enum PreviewDocumentBuilder {
           var s = document.getElementById('pane-source');
           var br = document.getElementById('btn-rendered');
           var bs = document.getElementById('btn-source');
+          var bw = document.getElementById('btn-wrap');
           if (!r || !s) return;
           if (mode === 'rendered') {
             r.hidden = false; s.hidden = true;
-            br.classList.add('active'); bs.classList.remove('active');
+            if (br) br.classList.add('active');
+            if (bs) bs.classList.remove('active');
+            if (bw) bw.hidden = true;
           } else {
             r.hidden = true; s.hidden = false;
-            bs.classList.add('active'); br.classList.remove('active');
+            if (bs) bs.classList.add('active');
+            if (br) br.classList.remove('active');
+            if (bw) bw.hidden = false;
+          }
+        }
+        function setAllJsonDetails(expanded) {
+          var nodes = document.querySelectorAll('.json-tree details.jt-node');
+          for (var i = 0; i < nodes.length; i++) {
+            nodes[i].open = expanded;
+          }
+        }
+        var toastTimer = null;
+        function copyJsonPath(e, el) {
+          if (e) { e.stopPropagation(); e.preventDefault(); }
+          var path = el && el.getAttribute ? el.getAttribute('data-jpath') : '';
+          if (!path) return;
+          if (!sendToNativePasteboard(path) && navigator.clipboard) {
+            navigator.clipboard.writeText(path);
+          }
+          var toast = document.getElementById('json-path-toast');
+          if (toast) {
+            toast.textContent = '\(HTMLTextEscaper.escape(strings.copiedFeedback)): ' + path;
+            toast.classList.add('visible');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(function() { toast.classList.remove('visible'); }, 1500);
           }
         }
         function toggleWrap() {
-          var wrapped = document.body.classList.toggle('wrap-lines');
+          var pane = document.getElementById('pane-source');
+          if (!pane) return;
+          var wrapped = pane.classList.toggle('wrap-lines');
           var bw = document.getElementById('btn-wrap');
           if (bw) bw.classList.toggle('active', wrapped);
         }
@@ -664,6 +1119,7 @@ public enum PreviewDocumentBuilder {
           }
           return false;
         }
+        var copyResetTimer = null;
         function copyAll() {
           var sel = window.getSelection ? window.getSelection().toString() : '';
           var label = document.getElementById('copy-label');
@@ -671,15 +1127,17 @@ public enum PreviewDocumentBuilder {
             if (sel) {
               navigator.clipboard.writeText(sel);
             } else {
-              var cells = document.querySelectorAll('td.lc');
-              var lines = Array.prototype.map.call(cells, function(td) { return td.textContent; });
+              var rows = document.querySelectorAll('.cl');
+              var lines = Array.prototype.map.call(rows, function(el) { return el.textContent; });
               navigator.clipboard.writeText(lines.join('\\n'));
             }
           }
           if (label) {
-            var prev = label.textContent;
             label.textContent = '\(HTMLTextEscaper.escape(strings.copiedFeedback))';
-            setTimeout(function() { label.textContent = prev; }, 1400);
+            if (copyResetTimer) clearTimeout(copyResetTimer);
+            copyResetTimer = setTimeout(function() {
+              label.textContent = '\(HTMLTextEscaper.escape(strings.copyButton))';
+            }, 1400);
           }
         }
         document.addEventListener('copy', function(e) {
@@ -702,27 +1160,45 @@ public enum PreviewDocumentBuilder {
         """
     }
 
-    private static func buildCodeTableHTML(
+    private static func buildCodeViewHTML(
         lineHTMLs: [String],
         showLineNumbers: Bool,
+        fontSize: Int,
         emptyLabel: String
     ) -> String {
         if lineHTMLs.count == 1 && lineHTMLs[0].isEmpty {
             return "<div class=\"empty-state\">\(HTMLTextEscaper.escape(emptyLabel))</div>"
         }
 
-        var html = "<table class=\"code-table\"><tbody>"
-        html.reserveCapacity(lineHTMLs.count * 72)
+        let chunkSize = 80
+        let totalLines = lineHTMLs.count
+        let gutterDigits = max(2, String(totalLines).count)
+        let lineHeightPx = Int((Double(fontSize) * 1.55).rounded())
+        let viewClass = showLineNumbers ? "code-view" : "code-view no-gutter"
+        let styleAttr = showLineNumbers ? " style=\"--gutter-w: calc(\(gutterDigits)ch + 30px);\"" : ""
 
-        for (index, lineContent) in lineHTMLs.enumerated() {
-            let safeLine = lineContent.isEmpty ? "&#8203;" : lineContent
+        var html = "<div class=\"\(viewClass)\"\(styleAttr)>"
+        html.reserveCapacity(totalLines * 64)
+
+        var start = 0
+        while start < totalLines {
+            let end = min(start + chunkSize, totalLines)
+            let chunkHeight = max(lineHeightPx, (end - start) * lineHeightPx)
+            html.append("<div class=\"code-chunk\" style=\"contain-intrinsic-block-size: auto \(chunkHeight)px;\">")
             if showLineNumbers {
-                html.append("<tr><td class=\"ln\">\(index + 1)</td><td class=\"lc\">\(safeLine)</td></tr>")
+                for idx in start..<end {
+                    html.append("<div class=\"cl\" data-ln=\"\(idx + 1)\">\(lineHTMLs[idx])</div>")
+                }
             } else {
-                html.append("<tr><td class=\"lc no-gutter\">\(safeLine)</td></tr>")
+                for idx in start..<end {
+                    html.append("<div class=\"cl\">\(lineHTMLs[idx])</div>")
+                }
             }
+            html.append("</div>")
+            start = end
         }
-        html.append("</tbody></table>")
+
+        html.append("</div>")
         return html
     }
 }
@@ -753,6 +1229,123 @@ private struct LocalizedBarStrings {
         case .german: return "Gerendert"
         case .french: return "Rendu"
         case .spanish: return "Vista"
+        }
+    }
+
+    var treeTab: String {
+        switch locale {
+        case .english: return "Tree"
+        case .simplifiedChinese: return "树形"
+        case .traditionalChinese: return "樹狀"
+        case .japanese: return "ツリー"
+        case .korean: return "트리"
+        case .german: return "Baum"
+        case .french: return "Arbre"
+        case .spanish: return "Árbol"
+        }
+    }
+
+    var expandAllButton: String {
+        switch locale {
+        case .english: return "Expand all"
+        case .simplifiedChinese: return "全部展开"
+        case .traditionalChinese: return "全部展開"
+        case .japanese: return "すべて展開"
+        case .korean: return "모두 펼치기"
+        case .german: return "Alle aufklappen"
+        case .french: return "Tout déplier"
+        case .spanish: return "Expandir todo"
+        }
+    }
+
+    var collapseAllButton: String {
+        switch locale {
+        case .english: return "Collapse all"
+        case .simplifiedChinese: return "全部折叠"
+        case .traditionalChinese: return "全部摺疊"
+        case .japanese: return "すべて折りたたむ"
+        case .korean: return "모두 접기"
+        case .german: return "Alle zuklappen"
+        case .french: return "Tout replier"
+        case .spanish: return "Contraer todo"
+        }
+    }
+
+    var copyJsonPathTitle: String {
+        switch locale {
+        case .english: return "Copy JSONPath"
+        case .simplifiedChinese: return "复制 JSONPath"
+        case .traditionalChinese: return "複製 JSONPath"
+        case .japanese: return "JSONPath をコピー"
+        case .korean: return "JSONPath 복사"
+        case .german: return "JSONPath kopieren"
+        case .french: return "Copier le JSONPath"
+        case .spanish: return "Copiar JSONPath"
+        }
+    }
+
+    func keysCount(_ count: Int) -> String {
+        switch locale {
+        case .english: return count == 1 ? "1 key" : "\(count) keys"
+        case .simplifiedChinese: return "\(count) 个键"
+        case .traditionalChinese: return "\(count) 個鍵"
+        case .japanese: return "\(count) キー"
+        case .korean: return "키 \(count)개"
+        case .german: return count == 1 ? "1 Schlüssel" : "\(count) Schlüssel"
+        case .french: return count <= 1 ? "\(count) clé" : "\(count) clés"
+        case .spanish: return count == 1 ? "1 clave" : "\(count) claves"
+        }
+    }
+
+    func itemsCount(_ count: Int) -> String {
+        switch locale {
+        case .english: return count == 1 ? "1 item" : "\(count) items"
+        case .simplifiedChinese: return "\(count) 项"
+        case .traditionalChinese: return "\(count) 項"
+        case .japanese: return "\(count) 件"
+        case .korean: return "항목 \(count)개"
+        case .german: return count == 1 ? "1 Element" : "\(count) Elemente"
+        case .french: return count <= 1 ? "\(count) élément" : "\(count) éléments"
+        case .spanish: return count == 1 ? "1 elemento" : "\(count) elementos"
+        }
+    }
+
+    func recordsCount(_ count: Int) -> String {
+        switch locale {
+        case .english: return count == 1 ? "1 record" : "\(count) records"
+        case .simplifiedChinese: return "\(count) 条记录"
+        case .traditionalChinese: return "\(count) 筆記錄"
+        case .japanese: return "\(count) レコード"
+        case .korean: return "레코드 \(count)개"
+        case .german: return count == 1 ? "1 Eintrag" : "\(count) Einträge"
+        case .french: return count <= 1 ? "\(count) entrée" : "\(count) entrées"
+        case .spanish: return count == 1 ? "1 registro" : "\(count) registros"
+        }
+    }
+
+    func cellsCount(_ count: Int) -> String {
+        switch locale {
+        case .english: return count == 1 ? "1 cell" : "\(count) cells"
+        case .simplifiedChinese: return "\(count) 个单元格"
+        case .traditionalChinese: return "\(count) 個儲存格"
+        case .japanese: return "\(count) セル"
+        case .korean: return "셀 \(count)개"
+        case .german: return count == 1 ? "1 Zelle" : "\(count) Zellen"
+        case .french: return count <= 1 ? "\(count) cellule" : "\(count) cellules"
+        case .spanish: return count == 1 ? "1 celda" : "\(count) celdas"
+        }
+    }
+
+    func omittedCellsNotice(_ omitted: Int) -> String {
+        switch locale {
+        case .english: return "\(omitted) more cells omitted — switch to Source to inspect raw JSON"
+        case .simplifiedChinese: return "已省略其余 \(omitted) 个单元格 — 可切换至「源码」查看原始 JSON"
+        case .traditionalChinese: return "已略過其餘 \(omitted) 個儲存格 — 可切換至「原始碼」檢視原始 JSON"
+        case .japanese: return "残り \(omitted) セルを省略しました — 生 JSON は「ソース」で確認できます"
+        case .korean: return "나머지 \(omitted)개 셀이 생략되었습니다 — 원본 JSON은 ‘소스’에서 확인하세요"
+        case .german: return "\(omitted) weitere Zellen ausgelassen — im Tab „Quelltext“ Roh-JSON anzeigen"
+        case .french: return "\(omitted) cellules supplémentaires masquées — passez à « Source » pour le JSON brut"
+        case .spanish: return "\(omitted) celdas adicionales omitidas — cambia a «Código» para ver el JSON sin procesar"
         }
     }
 

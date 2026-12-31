@@ -1,4 +1,4 @@
-.PHONY: all generate test build build-only install reset-ql clean clean-derived
+.PHONY: all generate test build build-only dmg install reset-ql clean clean-derived
 
 DERIVED_ROOT := $(HOME)/Library/Developer/Xcode/DerivedData/DevLook-Build
 SWIFTPM_SCRATCH := $(DERIVED_ROOT)/swift-build
@@ -20,6 +20,10 @@ build:
 # Pure build to ./dist/DevLook.app without touching /Applications
 build-only:
 	./scripts/build.sh --no-install
+
+# Package arm64 Release DMG, ZIP, and SHA256SUMS.txt into ./dist/
+dmg:
+	./scripts/package_dmg.sh
 
 install: build
 

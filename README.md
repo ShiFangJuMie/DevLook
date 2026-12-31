@@ -14,7 +14,7 @@
   </p>
 </div>
 
-Press **Space** in Finder to instantly preview **source code**, **dotfiles** (`.env`, `.zshrc`, `.cursorrules`), **extensionless developer files** (`Dockerfile`, `Makefile`, `Justfile`), **multi-dot config wrappers** (`config.json.example`, `.env.local`, `abc.txt.bak`), and **GitHub Flavored Markdown** — powered by modern macOS Quick Look App Extensions (`.appex`), Tree-sitter AST highlighting, and a memory-safe streaming reader.
+Press **Space** in Finder to instantly preview **source code**, **dotfiles** (`.env`, `.zshrc`, `.cursorrules`), **extensionless developer files** (`Dockerfile`, `Makefile`, `Justfile`), **multi-dot config wrappers** (`config.json.example`, `.env.local`, `abc.txt.bak`), **structured JSON / JSONC / JSONL trees**, **Jupyter Notebooks** (`.ipynb`), **Binary Property Lists** (`bplist00`), and **GitHub Flavored Markdown** (with YAML/TOML Front Matter & `.mdc`) — powered by modern macOS Quick Look App Extensions (`.appex`), Tree-sitter AST highlighting, and a memory-safe streaming reader.
 
 ---
 
@@ -66,8 +66,8 @@ Since macOS Sequoia (15.0) completely removed legacy `.qlgenerator` plugins, pre
 
 ### 1. Independent Dual Quick Look Extensions (`.appex`)
 DevLook bundles two separate Quick Look extensions that can be toggled independently in **System Settings → General → Login Items & Extensions → Quick Look**:
-- **`DevLook — Code & Dotfiles`**: Syntax highlighting for 150+ source code extensions, JSON/YAML/TOML configs, dotfiles, extensionless build files, and multi-dot wrapper files.
-- **`DevLook — Markdown`**: Clean GitHub Flavored Markdown rendering (tables, task lists, blockquotes, and Tree-sitter highlighted fenced code blocks) with a live **Rendered / Source** toggle bar right inside the Quick Look window.
+- **`DevLook — Code & Dotfiles`**: Syntax highlighting for 150+ source code extensions, structured JSON/JSONC/JSON5/JSONL collapsible trees (with JSONPath copy), Jupyter Notebooks (`.ipynb`), auto-decoded Binary Property Lists (`bplist00`), dotfiles, extensionless build files, and multi-dot wrapper files. (`.svg`, `.csv`, and `.tsv` are handed straight back to macOS native Quick Look.)
+- **`DevLook — Markdown`**: Clean GitHub Flavored Markdown rendering (YAML/TOML Front Matter cards, tables, task lists, blockquotes, `.mdc` Cursor Rules, and Tree-sitter highlighted fenced code blocks) with a live **Rendered / Source** toggle bar right inside the Quick Look window.
   > Already have Typora, iA Writer, or another Markdown Quick Look provider? Simply uncheck **`DevLook — Markdown`** in System Settings while keeping **`DevLook — Code & Dotfiles`** active.
 
 ### 2. Multi-Dot Wrapper Extension Stripping + Binary Header Guard
@@ -108,10 +108,10 @@ Built with a subtraction-first design and native localization across **8 global 
 | **Web & Frontend** | `.js`, `.mjs`, `.cjs`, `.jsx`, `.ts`, `.mts`, `.cts`, `.tsx`, `.html`, `.css`, `.scss`, `.less`, `.vue`, `.svelte`, `.astro` | Tree-sitter |
 | **Systems & Native** | `.swift`, `Package.swift`, `.rs`, `.go`, `go.mod`, `.c`, `.h`, `.cpp`, `.hpp`, `.m`, `.mm`, `.metal`, `.glsl`, `.hlsl`, `.zig` | Tree-sitter / Lexical |
 | **Backend & Scripting** | `.py`, `.pyi`, `BUILD.bazel`, `.rb`, `Gemfile`, `Podfile`, `Brewfile`, `.sh`, `.bash`, `.zsh`, `.fish`, `.java`, `.kt`, `.cs`, `.dart`, `.php`, `.lua`, `.ex` | Tree-sitter / Lexical |
-| **Data & Config** | `.json`, `.jsonc`, `.json5`, `.jsonl`, `.xcstrings`, `.yaml`, `.yml`, `.toml`, `Cargo.toml`, `pyproject.toml`, `.plist`, `.xml` | Tree-sitter |
+| **Data & Config** | `.json`, `.jsonc`, `.json5`, `.jsonl` (Tree ↔ Source), `.xcstrings`, `.yaml`, `.yml`, `.toml`, `Cargo.toml`, `pyproject.toml`, `.plist` (XML & `bplist00`), `.xml` | Tree-sitter + JSON Tree |
+| **Notebooks & Docs** | `.ipynb` (Markdown + Code + Base64 Images), `.md`, `.markdown`, `.mdx`, `.mdc`, `.rmd`, `.qmd`, `README.md`, `SKILL.md` | `swift-markdown` + Tree-sitter |
 | **Dotfiles & AI Rules** | `.env`, `.gitignore`, `.gitconfig`, `.editorconfig`, `.npmrc`, `.zshrc`, `.bashrc`, `.vimrc`, `.clang-format`, `.cursorrules`, `.windsurfrules`, `CLAUDE.md`, `AGENTS.md` | Tree-sitter / Lexical |
 | **Build, Infra & Schema** | `Dockerfile`, `Containerfile`, `Makefile`, `Justfile`, `CMakeLists.txt`, `.tf`, `.tfvars`, `.hcl`, `.nix`, `.proto`, `.sql`, `.graphql`, `.prisma`, `.diff`, `.patch` | Tree-sitter / Lexical |
-| **Markdown & Docs** | `.md`, `.markdown`, `.mdx`, `.rmd`, `.qmd`, `README.md`, `CHANGELOG.md` | `swift-markdown` + Tree-sitter |
 | **Multi-Dot Wrappers** | `*.example`, `*.sample`, `*.template`, `*.tmpl`, `*.tpl`, `*.bak`, `*.backup`, `*.dist`, `*.orig`, `*.old`, `*.local`, `*.default`, `*.dev`, `*.prod`, `*.staging`, `*.test` | Iterative Stripper + 8 KB Sniffer |
 
 ---
@@ -121,6 +121,20 @@ Built with a subtraction-first design and native localization across **8 global 
 ### Requirements
 - **macOS 15.0 (Sequoia)** or later on **Apple Silicon (`arm64`)**
 - **Xcode 16.0+** with Swift 6.0 toolchain
+
+### Install Prebuilt Release (DMG / Homebrew)
+
+Download the latest `DevLook-*-arm64.dmg` from [GitHub Releases](https://github.com/ShiFangJuMie/DevLook/releases), drag **`DevLook.app`** into `/Applications`, and clear the quarantine attribute once (DevLook is ad-hoc signed without a paid Apple Developer ID):
+
+```bash
+xattr -cr /Applications/DevLook.app
+```
+
+Or install via Homebrew Cask:
+
+```bash
+brew install --cask --no-quarantine https://raw.githubusercontent.com/ShiFangJuMie/DevLook/main/Casks/devlook.rb
+```
 
 ### Quick Start (From Source)
 
@@ -145,6 +159,7 @@ make build
 | :--- | :--- |
 | `make build` | Incremental `arm64` Release build, atomic deploy to `/Applications/DevLook.app`, and activate Quick Look extensions |
 | `make build-only` | Build `arm64` Release `DevLook.app` into `./dist/DevLook.app` without touching `/Applications` |
+| `make dmg` | Build `arm64` Release and package `.dmg`, `.zip`, and `SHA256SUMS.txt` into `./dist/` |
 | `make test` | Run `DevLookCore` Swift Package unit tests (uses external `DerivedData` & global SwiftPM cache) |
 | `make generate` | Regenerate `Info.plist` UTI tables and `DevLook.xcodeproj` from `Config/formats.json` |
 | `make reset-ql` | Restart Quick Look extensions, re-enable via `pluginkit`, and flush `qlmanage -r` cache |
@@ -187,8 +202,8 @@ DevLook/
   Run `make reset-ql` (or `qlmanage -r` in Terminal), then verify both **`DevLook — Code & Dotfiles`** and **`DevLook — Markdown`** are enabled in **System Settings → General → Login Items & Extensions → Quick Look**.
 - **Handing `.md` previews over to another app (e.g. Typora / iA Writer):**
   Open **System Settings → General → Login Items & Extensions → Quick Look** and toggle off **`DevLook — Markdown`**. Your code and dotfile previews will continue working unaffected.
-- **Skipping a specific extension (e.g. `.csv` or `.log`) back to macOS default Quick Look:**
-  Open **DevLook → Rules → Ignored Extensions** and add `csv` or `log`.
+- **Skipping a specific extension (e.g. `.log` or `.lock`) back to macOS default Quick Look:**
+  Open **DevLook → Rules → Ignored Extensions** and add `log` or `lock`. (Note: `.svg`, `.csv`, and `.tsv` already fall back to macOS native Quick Look automatically.)
 
 ---
 

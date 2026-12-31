@@ -14,7 +14,7 @@
   </p>
 </div>
 
-在访达（Finder）中按下 **空格键（Space）**，即可秒开预览 **各类编程语言源码**、**隐藏配置文件（Dotfiles）**（`.env`、`.zshrc`、`.cursorrules`）、**无后缀工程文件**（`Dockerfile`、`Makefile`、`Justfile`）、**多段外壳后缀配置**（`config.json.example`、`.env.local`、`abc.txt.bak`）以及 **GitHub 风格 Markdown 文档**——基于 macOS 现代沙盒应用扩展（`.appex`）、Tree-sitter 语法树高亮引擎与内存安全的流式分块读取器构建。
+在访达（Finder）中按下 **空格键（Space）**，即可秒开预览 **各类编程语言源码**、**隐藏配置文件（Dotfiles）**（`.env`、`.zshrc`、`.cursorrules`）、**无后缀工程文件**（`Dockerfile`、`Makefile`、`Justfile`）、**多段外壳后缀配置**（`config.json.example`、`.env.local`、`abc.txt.bak`）、**结构化 JSON / JSONC / JSONL 折叠树**、**Jupyter Notebook**（`.ipynb`）、**二进制 Plist**（`bplist00`）以及 **GitHub 风格 Markdown 文档**（含 YAML/TOML Front Matter 与 `.mdc`）——基于 macOS 现代沙盒应用扩展（`.appex`）、Tree-sitter 语法树高亮引擎与内存安全的流式分块读取器构建。
 
 ---
 
@@ -66,8 +66,8 @@
 
 ### 1. 独立双扩展架构（代码与 Markdown 互不干扰）
 DevLook 内置两个相互独立的快速查看应用扩展（`.appex`），可在 **系统设置 → 通用 → 登录项与扩展 → 快速查看** 中分别开关：
-- **`DevLook — 代码与配置文件`（`Code & Dotfiles`）**：支持 150+ 种源码后缀、JSON/YAML/TOML 配置、Dotfiles、无后缀构建文件及多段外壳后缀文件的语法高亮。
-- **`DevLook — Markdown 预览`**：支持 GitHub Flavored Markdown（表格、任务列表、引用块及基于 Tree-sitter 高亮的围栏代码块），并在快速查看弹窗顶部提供即时的 **「渲染 / 源码」** 一键切换栏。
+- **`DevLook — 代码与配置文件`（`Code & Dotfiles`）**：支持 150+ 种源码后缀、JSON/JSONC/JSON5/JSONL 结构化折叠树（支持点击复制 JSONPath）、Jupyter Notebook（`.ipynb`）、二进制 Plist（`bplist00`）自动解码、Dotfiles、无后缀构建文件及多段外壳后缀文件预览。（`.svg`、`.csv`、`.tsv` 自动让位给 macOS 系统原生快速查看。）
+- **`DevLook — Markdown 预览`**：支持 GitHub Flavored Markdown（YAML/TOML Front Matter 卡片、表格、任务列表、引用块、`.mdc` Cursor 规则及基于 Tree-sitter 高亮的围栏代码块），并在快速查看弹窗顶部提供即时的 **「渲染 / 源码」** 一键切换栏。
   > 如果你的 Mac 已安装 Typora、iA Writer 等自带 Markdown 预览的软件，只需在系统设置中单独关闭 **`DevLook — Markdown 预览`**，即可将 `.md` 无缝让位给其他软件，同时保留代码与配置文件高亮。
 
 ### 2. 多段外壳后缀自动剥离 + 8 KB 二进制文件头防乱码保护
@@ -108,10 +108,10 @@ macOS 默认将 `.ts` 和 `.mts` 归类为 `public.mpeg-2-transport-stream` 与 
 | **前端与 Web** | `.js`, `.mjs`, `.cjs`, `.jsx`, `.ts`, `.mts`, `.cts`, `.tsx`, `.html`, `.css`, `.scss`, `.less`, `.vue`, `.svelte`, `.astro` | Tree-sitter |
 | **系统与原生开发** | `.swift`, `Package.swift`, `.rs`, `.go`, `go.mod`, `.c`, `.h`, `.cpp`, `.hpp`, `.m`, `.mm`, `.metal`, `.glsl`, `.hlsl`, `.zig` | Tree-sitter / 词法引擎 |
 | **后端与脚本语言** | `.py`, `.pyi`, `BUILD.bazel`, `.rb`, `Gemfile`, `Podfile`, `Brewfile`, `.sh`, `.bash`, `.zsh`, `.fish`, `.java`, `.kt`, `.cs`, `.dart`, `.php`, `.lua`, `.ex` | Tree-sitter / 词法引擎 |
-| **数据与结构化配置** | `.json`, `.jsonc`, `.json5`, `.jsonl`, `.xcstrings`, `.yaml`, `.yml`, `.toml`, `Cargo.toml`, `pyproject.toml`, `.plist`, `.xml` | Tree-sitter |
+| **数据与结构化配置** | `.json`, `.jsonc`, `.json5`, `.jsonl`（树形 ↔ 源码）, `.xcstrings`, `.yaml`, `.yml`, `.toml`, `Cargo.toml`, `pyproject.toml`, `.plist`（XML 与 `bplist00`）, `.xml` | Tree-sitter + JSON 树 |
+| **Notebook 与文档** | `.ipynb`（Markdown + 代码 + Base64 图片输出）, `.md`, `.markdown`, `.mdx`, `.mdc`, `.rmd`, `.qmd`, `README.md`, `SKILL.md` | `swift-markdown` + Tree-sitter |
 | **Dotfiles 与 AI 规则** | `.env`, `.gitignore`, `.gitconfig`, `.editorconfig`, `.npmrc`, `.zshrc`, `.bashrc`, `.vimrc`, `.clang-format`, `.cursorrules`, `.windsurfrules`, `CLAUDE.md`, `AGENTS.md` | Tree-sitter / 词法引擎 |
 | **构建、基础设施与 Schema** | `Dockerfile`, `Containerfile`, `Makefile`, `Justfile`, `CMakeLists.txt`, `.tf`, `.tfvars`, `.hcl`, `.nix`, `.proto`, `.sql`, `.graphql`, `.prisma`, `.diff`, `.patch` | Tree-sitter / 词法引擎 |
-| **Markdown 与文档** | `.md`, `.markdown`, `.mdx`, `.rmd`, `.qmd`, `README.md`, `CHANGELOG.md` | `swift-markdown` + Tree-sitter |
 | **多段外壳后缀** | `*.example`, `*.sample`, `*.template`, `*.tmpl`, `*.tpl`, `*.bak`, `*.backup`, `*.dist`, `*.orig`, `*.old`, `*.local`, `*.default`, `*.dev`, `*.prod`, `*.staging`, `*.test` | 迭代剥离器 + 8 KB 文件头嗅探 |
 
 ---
@@ -121,6 +121,20 @@ macOS 默认将 `.ts` 和 `.mts` 归类为 `public.mpeg-2-transport-stream` 与 
 ### 环境要求
 - **macOS 15.0 (Sequoia)** 及以上版本（**Apple Silicon `arm64`**）
 - **Xcode 16.0+**（含 Swift 6.0 工具链）
+
+### 下载预编译安装包（DMG / Homebrew）
+
+前往 [GitHub Releases](https://github.com/ShiFangJuMie/DevLook/releases) 下载最新的 `DevLook-*-arm64.dmg`，将 **`DevLook.app`** 拖入 `/Applications`。由于本项目为开源自签名应用（未购买 Apple Developer ID 证书），首次拷贝后需在终端清理一次隔离属性：
+
+```bash
+xattr -cr /Applications/DevLook.app
+```
+
+或使用 Homebrew Cask 安装：
+
+```bash
+brew install --cask --no-quarantine https://raw.githubusercontent.com/ShiFangJuMie/DevLook/main/Casks/devlook.rb
+```
 
 ### 从源码构建并安装
 
@@ -145,6 +159,7 @@ make build
 | :--- | :--- |
 | `make build` | 增量编译 `arm64` Release 版 `DevLook.app`，原子部署至 `/Applications` 并激活快速查看扩展 |
 | `make build-only` | 仅编译 `arm64` Release 版至 `./dist/DevLook.app`，不拷贝到 `/Applications` |
+| `make dmg` | 编译 `arm64` Release 并打包 `.dmg`、`.zip` 与 `SHA256SUMS.txt` 至 `./dist/` |
 | `make test` | 运行 `DevLookCore` 单元测试（复用外部 `DerivedData` 与全局 SwiftPM 缓存，工程目录零污染） |
 | `make generate` | 根据 `Config/formats.json` 重新生成各 `Info.plist` 的 UTI 声明表与 `DevLook.xcodeproj` |
 | `make reset-ql` | 重启两个快速查看扩展进程、通过 `pluginkit` 重新启用并执行 `qlmanage -r` 刷新缓存 |
@@ -187,8 +202,8 @@ DevLook/
   在终端执行 `make reset-ql`（或 `qlmanage -r`），随后前往 **系统设置 → 通用 → 登录项与扩展 → 快速查看**，确认 **`DevLook — 代码与配置文件`** 与 **`DevLook — Markdown 预览`** 均处于开启状态。
 - **希望把 `.md` 预览交给其他软件（如 Typora / iA Writer）：**
   前往 **系统设置 → 通用 → 登录项与扩展 → 快速查看**，仅关闭 **`DevLook — Markdown 预览`** 开关即可，代码与配置文件预览不受任何影响。
-- **希望某个特定后缀（如 `.csv` 或 `.log`）退回 macOS 系统自带预览：**
-  打开 **DevLook 主程序 → 规则 → 忽略后缀**，添加 `csv` 或 `log` 即可。
+- **希望某个特定后缀（如 `.log` 或 `.lock`）退回 macOS 系统自带预览：**
+  打开 **DevLook 主程序 → 规则 → 忽略后缀**，添加 `log` 或 `lock` 即可。（注：`.svg`、`.csv`、`.tsv` 已默认自动让回给 macOS 原生预览。）
 
 ---
 

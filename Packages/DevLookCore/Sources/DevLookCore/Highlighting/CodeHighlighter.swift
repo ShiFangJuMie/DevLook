@@ -37,9 +37,13 @@ public struct HighlightedCodeOutput: Equatable, Sendable {
 }
 
 public enum CodeHighlighter {
-    /// Caps inline HTML syntax `<span>` count per preview so 512 KB single-line minified bundles
-    /// (`.min.js`, `.js.map`) render instantaneously in WebKit without layout thrashing.
-    public static let maxSyntaxSpans = 25_000
+    /// Caps inline HTML syntax `<span>` count per preview so large/minified files
+    /// (300 KB+ JS userscripts, `.min.js`, `.js.map`) open and toggle wrap instantaneously in WebKit.
+    public static let maxSyntaxSpans = 12_000
+    /// Caps raw Tree-sitter captures collected before deduplication so huge ASTs never stall query resolution.
+    private static let maxRawCaptures = 24_000
+    /// Wall-clock budget for lazy Tree-sitter query iteration (seconds).
+    private static let queryTimeBudgetSeconds: TimeInterval = 0.12
 
     private static let cacheLock = NSLock()
     nonisolated(unsafe) private static var configCache: [String: (Language, Query)] = [:]
@@ -79,7 +83,7 @@ public enum CodeHighlighter {
         }
 
         let parser = Parser()
-        parser.timeout = 0.25
+        parser.timeout = 0.15
         do {
             try parser.setLanguage(language)
         } catch {
@@ -92,23 +96,42 @@ public enum CodeHighlighter {
 
         let cursor = query.execute(in: tree)
         let resolved = cursor.resolve(with: .init(string: code))
-        let namedRanges = resolved.highlights()
 
         var rawSpans: [HighlightSpan] = []
-        rawSpans.reserveCapacity(namedRanges.count)
+        rawSpans.reserveCapacity(min(Self.maxRawCaptures, max(64, code.utf8.count / 16)))
 
         let utf16Count = code.utf16.count
-        for item in namedRanges {
-            let r = item.range
-            guard r.location != NSNotFound,
-                  r.length > 0,
-                  r.location >= 0,
-                  r.location + r.length <= utf16Count,
-                  let role = TokenRole.fromTreeSitterCapture(item.name)
-            else {
-                continue
+        let deadline = CFAbsoluteTimeGetCurrent() + Self.queryTimeBudgetSeconds
+        var processedMatches = 0
+
+        // Lazily iterate matches and stop immediately once span or time budget is reached
+        // instead of eagerly resolving tens of thousands of regex predicates on 300 KB+ files.
+        for match in resolved {
+            processedMatches += 1
+            if (processedMatches & 0xFF) == 0 && CFAbsoluteTimeGetCurrent() >= deadline {
+                break
             }
-            rawSpans.append(HighlightSpan(range: r, role: role))
+
+            for capture in match.captures {
+                guard let name = capture.name else { continue }
+                let r = capture.range
+                guard r.location != NSNotFound,
+                      r.length > 0,
+                      r.location >= 0,
+                      r.location + r.length <= utf16Count,
+                      let role = TokenRole.fromTreeSitterCapture(name)
+                else {
+                    continue
+                }
+                rawSpans.append(HighlightSpan(range: r, role: role))
+                if rawSpans.count >= Self.maxRawCaptures {
+                    break
+                }
+            }
+
+            if rawSpans.count >= Self.maxRawCaptures {
+                break
+            }
         }
 
         return normalizeNonOverlappingSpans(rawSpans)
@@ -160,19 +183,35 @@ public enum CodeHighlighter {
     // MARK: - Line-by-Line HTML Emission
 
     private static func renderSpansIntoLines(code: String, spans: [HighlightSpan]) -> [String] {
-        let nsString = code as NSString
-        let totalLen = nsString.length
+        let utf16Units = Array(code.utf16)
+        let totalLen = utf16Units.count
 
-        // Compute UTF-16 ranges for each line split by '\n'
+        // Compute UTF-16 ranges for each line split by '\n' using a contiguous Swift buffer
         var lineRanges: [NSRange] = []
+        lineRanges.reserveCapacity(max(16, totalLen / 40))
         var lineStart = 0
         for idx in 0..<totalLen {
-            if nsString.character(at: idx) == 0x000A { // '\n'
+            if utf16Units[idx] == 0x000A { // '\n'
                 lineRanges.append(NSRange(location: lineStart, length: idx - lineStart))
                 lineStart = idx + 1
             }
         }
         lineRanges.append(NSRange(location: lineStart, length: totalLen - lineStart))
+
+        @inline(__always)
+        func escapedUTF16Slice(_ start: Int, _ end: Int) -> String {
+            guard end > start else { return "" }
+            let slice = utf16Units[start..<end]
+            var needsEscape = false
+            for u in slice {
+                if u == 0x26 || u == 0x3C || u == 0x3E || u == 0x22 || u == 0x27 {
+                    needsEscape = true
+                    break
+                }
+            }
+            let text = String(decoding: slice, as: UTF16.self)
+            return needsEscape ? HTMLTextEscaper.escape(text) : text
+        }
 
         var outputLines: [String] = []
         outputLines.reserveCapacity(lineRanges.count)
@@ -192,6 +231,12 @@ public enum CodeHighlighter {
                 spanIdx += 1
             }
 
+            // Fast path: line has no overlapping syntax spans
+            if spanIdx >= spanCount || spans[spanIdx].range.location >= lineEnd {
+                outputLines.append(escapedUTF16Slice(lineRange.location, lineEnd))
+                continue
+            }
+
             var html = ""
             html.reserveCapacity(lineRange.length + 32)
             var cursor = lineRange.location
@@ -209,14 +254,12 @@ public enum CodeHighlighter {
                 let clampedEnd = min(sEnd, lineEnd)
 
                 if clampedStart > cursor {
-                    let plainSlice = nsString.substring(with: NSRange(location: cursor, length: clampedStart - cursor))
-                    html.append(HTMLTextEscaper.escape(plainSlice))
+                    html.append(escapedUTF16Slice(cursor, clampedStart))
                 }
 
                 if clampedEnd > clampedStart {
-                    let tokenSlice = nsString.substring(with: NSRange(location: clampedStart, length: clampedEnd - clampedStart))
                     html.append("<span class=\"\(span.role.rawValue)\">")
-                    html.append(HTMLTextEscaper.escape(tokenSlice))
+                    html.append(escapedUTF16Slice(clampedStart, clampedEnd))
                     html.append("</span>")
                     cursor = clampedEnd
                 }
@@ -230,8 +273,7 @@ public enum CodeHighlighter {
             }
 
             if cursor < lineEnd {
-                let tail = nsString.substring(with: NSRange(location: cursor, length: lineEnd - cursor))
-                html.append(HTMLTextEscaper.escape(tail))
+                html.append(escapedUTF16Slice(cursor, lineEnd))
             }
 
             spanIdx = localIdx

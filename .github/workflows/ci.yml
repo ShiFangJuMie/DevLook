@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-and-build:
+    name: Test & Build (macOS 15 arm64)
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify Xcode & Swift toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+
+      - name: Verify generated project is in sync
+        run: |
+          python3 scripts/generate_project.py
+          git diff --exit-code App/Info.plist Extensions/CodePreviewExtension/Info.plist Extensions/MarkdownPreviewExtension/Info.plist DevLook.xcodeproj/project.pbxproj
+
+      - name: Run DevLookCore unit & WebKit rendering tests
+        run: make test
+
+      - name: Build Release DevLook.app (arm64)
+        run: make build-only

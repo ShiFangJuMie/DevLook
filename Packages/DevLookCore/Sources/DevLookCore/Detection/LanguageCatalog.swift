@@ -46,7 +46,7 @@ public enum LanguageCatalog {
         displayName: "Plain Text",
         engine: .plainText,
         extensions: [
-            "txt", "text", "log", "out", "err", "csv", "tsv",
+            "txt", "text", "log", "out", "err",
             "gitignore", "gitignore_global", "gitattributes", "gitmessage", "gitblame-ignore-revs",
             "dockerignore", "containerignore", "helmignore", "gcloudignore", "vercelignore",
             "vscodeignore", "cfignore", "npmignore", "eslintignore", "prettierignore",
@@ -76,7 +76,7 @@ public enum LanguageCatalog {
             extensions: [
                 "json", "jsonc", "json5", "jsonl", "ndjson", "geojson", "har",
                 "code-workspace", "tfstate", "webmanifest", "map", "tsbuildinfo",
-                "lottie", "gltf", "ipynb",
+                "lottie", "gltf",
                 "babelrc", "prettierrc", "eslintrc", "stylelintrc", "swcrc",
                 "commitlintrc", "lintstagedrc", "huskyrc", "markdownlintrc",
                 "releaserc", "nycrc", "firebaserc", "watchmanconfig",
@@ -89,6 +89,12 @@ public enum LanguageCatalog {
                 "devcontainer.json", "tsconfig.json", "jsconfig.json", "package.json",
                 "composer.json",
             ]
+        ),
+        LanguageDefinition(
+            id: "ipynb",
+            displayName: "Jupyter Notebook",
+            engine: .treeSitter(grammarID: "json"),
+            extensions: ["ipynb"]
         ),
         LanguageDefinition(
             id: "yaml",
@@ -124,12 +130,12 @@ public enum LanguageCatalog {
             engine: .treeSitter(grammarID: "markdown"),
             extensions: [
                 "md", "markdown", "mdown", "mkd", "mkdn", "mdwn", "mdx",
-                "mmd", "mdtxt", "mdtext", "rmd", "rmarkdown", "qmd",
+                "mmd", "mdtxt", "mdtext", "rmd", "rmarkdown", "qmd", "mdc",
                 "cursorrules", "windsurfrules",
             ],
             exactFilenames: [
                 "readme.md", "changelog.md", "contributing.md",
-                ".cursorrules", ".windsurfrules", "claude.md", "agents.md",
+                ".cursorrules", ".windsurfrules", "claude.md", "agents.md", "skill.md",
             ]
         ),
         LanguageDefinition(

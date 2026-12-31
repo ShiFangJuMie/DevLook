@@ -46,6 +46,9 @@ struct LanguageDetectorTests {
         #expect(LanguageDetector.detect(filename: ".zshrc").language.id == "bash")
         #expect(LanguageDetector.detect(filename: ".prettierrc").language.id == "json")
         #expect(LanguageDetector.detect(filename: ".gitignore").language.id == "plaintext")
+        #expect(LanguageDetector.detect(filename: "rules.mdc").language.id == "markdown")
+        #expect(LanguageDetector.detect(filename: "SKILL.md").language.id == "markdown")
+        #expect(LanguageDetector.detect(filename: "demo.ipynb").language.id == "ipynb")
     }
 
     @Test("Respects custom rules and wrapper toggle setting")
@@ -168,6 +171,48 @@ struct SafeFileReaderTests {
         #expect(res.isTruncated == false)
         #expect(res.encodingName == "UTF-16 LE")
         #expect(res.text.contains("你好 DevLook"))
+    }
+
+    @Test("Automatically decodes Binary Property Lists (bplist00) to readable XML")
+    func decodesBinaryPropertyList() throws {
+        let dir = try makeTempDir()
+        defer { try? FileManager.default.removeItem(at: dir) }
+
+        let plistDict: [String: Any] = [
+            "AppName": "DevLook",
+            "Version": 1,
+            "Enabled": true,
+            "Extensions": ["swift", "json", "mdc"],
+        ]
+        let binaryData = try PropertyListSerialization.data(
+            fromPropertyList: plistDict,
+            format: .binary,
+            options: 0
+        )
+        let plistURL = dir.appendingPathComponent("com.devlook.sample.plist")
+        try binaryData.write(to: plistURL)
+
+        let res = try SafeFileReader.read(url: plistURL)
+        #expect(res.isDecodedBinaryPlist == true)
+        #expect(res.encodingName == "Binary Plist → XML")
+        #expect(res.text.contains("<key>AppName</key>"))
+        #expect(res.text.contains("<string>DevLook</string>"))
+        #expect(res.text.contains("<true/>"))
+
+        // Extensionless binary plist should still decode and highlight as XML in PreviewDocumentBuilder
+        let extlessURL = dir.appendingPathComponent("PreferencesBlob")
+        try binaryData.write(to: extlessURL)
+        let payload = try PreviewDocumentBuilder.buildPreview(for: extlessURL, settings: DevLookSettings())
+        #expect(payload.metadata.languageID == "html")
+        #expect(payload.metadata.encodingName == "Binary Plist → XML")
+        #expect(payload.html.contains("DevLook"))
+
+        // Corrupted bplist00 header should fall back to binary rejection cleanly
+        let brokenURL = dir.appendingPathComponent("corrupt.plist")
+        try Data([0x62, 0x70, 0x6C, 0x69, 0x73, 0x74, 0x30, 0x30, 0xFF, 0x00, 0x01]).write(to: brokenURL)
+        #expect(throws: SafeFileReadError.binaryFileDetected(reason: "Binary Property List")) {
+            _ = try SafeFileReader.read(url: brokenURL)
+        }
     }
 
     @Test("Persists and loads DevLookSettings via SettingsStore")

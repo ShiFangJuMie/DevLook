@@ -39,7 +39,8 @@
       "mdtext",
       "rmd",
       "rmarkdown",
-      "qmd"
+      "qmd",
+      "mdc"
     ]
   },
   "systemCodeUTIs": [
@@ -262,8 +263,6 @@
         "log",
         "out",
         "err",
-        "csv",
-        "tsv",
         "adoc",
         "asciidoc",
         "rst",

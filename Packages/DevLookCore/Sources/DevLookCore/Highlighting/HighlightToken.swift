@@ -93,17 +93,48 @@ public struct HighlightSpan: Equatable, Sendable {
 
 public enum HTMLTextEscaper {
     public static func escape(_ raw: Substring) -> String {
-        var out = ""
-        out.reserveCapacity(raw.utf8.count + 8)
-        for ch in raw {
-            switch ch {
-            case "&": out.append("&amp;")
-            case "<": out.append("&lt;")
-            case ">": out.append("&gt;")
-            case "\"": out.append("&quot;")
-            case "'": out.append("&#39;")
-            default: out.append(ch)
+        let utf8 = raw.utf8
+        // Fast path: skip allocation/scanning when no HTML special bytes exist.
+        var needsEscape = false
+        for byte in utf8 {
+            if byte == 0x26 || byte == 0x3C || byte == 0x3E || byte == 0x22 || byte == 0x27 {
+                needsEscape = true
+                break
             }
+        }
+        guard needsEscape else {
+            return String(raw)
+        }
+
+        var out = ""
+        out.reserveCapacity(utf8.count + 16)
+        var sliceStart = utf8.startIndex
+        var idx = sliceStart
+
+        while idx < utf8.endIndex {
+            let replacement: String?
+            switch utf8[idx] {
+            case 0x26: replacement = "&amp;"
+            case 0x3C: replacement = "&lt;"
+            case 0x3E: replacement = "&gt;"
+            case 0x22: replacement = "&quot;"
+            case 0x27: replacement = "&#39;"
+            default: replacement = nil
+            }
+            if let replacement {
+                if sliceStart < idx {
+                    out.append(contentsOf: String(decoding: utf8[sliceStart..<idx], as: UTF8.self))
+                }
+                out.append(replacement)
+                idx = utf8.index(after: idx)
+                sliceStart = idx
+            } else {
+                idx = utf8.index(after: idx)
+            }
+        }
+
+        if sliceStart < utf8.endIndex {
+            out.append(contentsOf: String(decoding: utf8[sliceStart..<utf8.endIndex], as: UTF8.self))
         }
         return out
     }

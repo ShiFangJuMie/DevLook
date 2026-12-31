@@ -93,6 +93,7 @@ public struct SafeFileReadResult: Equatable, Sendable {
     public let lineCount: Int
     public let isTruncated: Bool
     public let detectedUTI: String?
+    public let isDecodedBinaryPlist: Bool
 
     public init(
         text: String,
@@ -101,7 +102,8 @@ public struct SafeFileReadResult: Equatable, Sendable {
         readByteCount: Int,
         lineCount: Int,
         isTruncated: Bool,
-        detectedUTI: String?
+        detectedUTI: String?,
+        isDecodedBinaryPlist: Bool = false
     ) {
         self.text = text
         self.encodingName = encodingName
@@ -110,12 +112,15 @@ public struct SafeFileReadResult: Equatable, Sendable {
         self.lineCount = lineCount
         self.isTruncated = isTruncated
         self.detectedUTI = detectedUTI
+        self.isDecodedBinaryPlist = isDecodedBinaryPlist
     }
 }
 
 public enum SafeFileReader {
     private static let sniffSampleBytes = 8 * 1024
     private static let readChunkBytes = 64 * 1024
+    private static let maxBinaryPlistReadBytes = 4 * 1024 * 1024
+    private static let binaryPlistMagic: [UInt8] = [0x62, 0x70, 0x6C, 0x69, 0x73, 0x74, 0x30, 0x30]
 
     public static func read(
         url: URL,
@@ -159,6 +164,8 @@ public enum SafeFileReader {
         var buffer = Data()
         buffer.reserveCapacity(min(targetRead, Int(max(reportedSize, 4096))))
 
+        var checkedBinaryPlist = false
+
         while buffer.count < targetRead {
             let remaining = targetRead - buffer.count
             let chunkSize = min(Self.readChunkBytes, remaining)
@@ -170,6 +177,20 @@ public enum SafeFileReader {
             }
             guard let chunk, !chunk.isEmpty else { break }
             buffer.append(chunk)
+
+            // Detect Apple Binary Property Lists (`bplist00`) on first read and decode to readable XML.
+            if !checkedBinaryPlist && buffer.count >= Self.binaryPlistMagic.count {
+                checkedBinaryPlist = true
+                if buffer.prefix(Self.binaryPlistMagic.count).elementsEqual(Self.binaryPlistMagic) {
+                    return try Self.decodeBinaryPlist(
+                        initialBuffer: buffer,
+                        handle: handle,
+                        reportedSize: reportedSize,
+                        maxOutputBytes: clampedLimit,
+                        detectedUTI: detectedUTI
+                    )
+                }
+            }
 
             // Perform early binary check as soon as we have our initial 8 KB sample.
             if buffer.count >= Self.sniffSampleBytes {
@@ -214,6 +235,74 @@ public enum SafeFileReader {
             lineCount: lineCount,
             isTruncated: isTruncated,
             detectedUTI: detectedUTI
+        )
+    }
+
+    // MARK: - Binary Property List Decoding
+
+    private static func decodeBinaryPlist(
+        initialBuffer: Data,
+        handle: FileHandle,
+        reportedSize: Int64,
+        maxOutputBytes: Int,
+        detectedUTI: String?
+    ) throws -> SafeFileReadResult {
+        if reportedSize > Int64(Self.maxBinaryPlistReadBytes) {
+            throw SafeFileReadError.binaryFileDetected(reason: "Binary Property List")
+        }
+
+        var fullData = initialBuffer
+        let cap = Self.maxBinaryPlistReadBytes + 1
+        while fullData.count < cap {
+            let remaining = cap - fullData.count
+            let chunkSize = min(Self.readChunkBytes, remaining)
+            let chunk: Data?
+            do {
+                chunk = try handle.read(upToCount: chunkSize)
+            } catch {
+                throw SafeFileReadError.unreadableContent(error.localizedDescription)
+            }
+            guard let chunk, !chunk.isEmpty else { break }
+            fullData.append(chunk)
+        }
+
+        if fullData.count > Self.maxBinaryPlistReadBytes {
+            throw SafeFileReadError.binaryFileDetected(reason: "Binary Property List")
+        }
+
+        let xmlData: Data
+        do {
+            var format: PropertyListSerialization.PropertyListFormat = .binary
+            let plistObject = try PropertyListSerialization.propertyList(
+                from: fullData,
+                options: [],
+                format: &format
+            )
+            xmlData = try PropertyListSerialization.data(
+                fromPropertyList: plistObject,
+                format: .xml,
+                options: 0
+            )
+        } catch {
+            throw SafeFileReadError.binaryFileDetected(reason: "Binary Property List")
+        }
+
+        let isTruncated = xmlData.count > maxOutputBytes
+        let xmlSlice = isTruncated ? Self.trimIncompleteTrailingUTF8(Data(xmlData.prefix(maxOutputBytes))) : xmlData
+        let decodedXML = String(decoding: xmlSlice, as: UTF8.self)
+        let normalized = Self.normalizeLineEndings(decodedXML)
+        let lineCount = Self.countLines(in: normalized)
+        let totalSize = max(reportedSize, Int64(fullData.count))
+
+        return SafeFileReadResult(
+            text: normalized,
+            encodingName: "Binary Plist → XML",
+            totalFileSize: totalSize,
+            readByteCount: xmlSlice.count,
+            lineCount: lineCount,
+            isTruncated: isTruncated,
+            detectedUTI: detectedUTI,
+            isDecodedBinaryPlist: true
         )
     }
 

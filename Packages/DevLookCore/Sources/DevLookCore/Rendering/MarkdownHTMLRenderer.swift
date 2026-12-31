@@ -2,12 +2,298 @@ import Foundation
 import Markdown
 
 /// Walks a `swift-markdown` (cmark-gfm) AST to emit sanitized, offline-safe HTML
-/// with Tree-sitter syntax highlighting inside fenced code blocks.
+/// with Tree-sitter syntax highlighting inside fenced code blocks and YAML/TOML Front Matter cards.
 public struct MarkdownHTMLRenderer {
+    public enum FrontMatterFormat: String, Equatable, Sendable {
+        case yaml = "YAML"
+        case toml = "TOML"
+    }
+
+    public struct FrontMatterEntry: Equatable, Sendable {
+        public let key: String
+        public let value: String
+        public let items: [String]
+    }
+
+    public struct ExtractedFrontMatter: Equatable, Sendable {
+        public let format: FrontMatterFormat
+        public let entries: [FrontMatterEntry]
+        public let remainingBody: String
+    }
+
+    private static let maxFrontMatterBytes = 16 * 1024
+
     public static func renderHTMLBody(markdownSource: String) -> String {
-        let document = Document(parsing: markdownSource)
+        var prefixHTML = ""
+        let bodySource: String
+
+        if let fm = extractFrontMatter(from: markdownSource) {
+            prefixHTML = renderFrontMatterCard(fm)
+            bodySource = fm.remainingBody
+        } else {
+            bodySource = markdownSource
+        }
+
+        let document = Document(parsing: bodySource)
         var visitor = Visitor()
-        return visitor.visit(document)
+        return prefixHTML + visitor.visit(document)
+    }
+
+    /// Extracts leading YAML (`---`) or TOML (`+++`) Front Matter if it contains at least one
+    /// valid key-value pair and closes cleanly within `maxFrontMatterBytes`.
+    public static func extractFrontMatter(from source: String) -> ExtractedFrontMatter? {
+        let lines = source.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
+        guard lines.count >= 3 else { return nil }
+
+        let firstTrimmed = lines[0].trimmingCharacters(in: .whitespaces)
+        let format: FrontMatterFormat
+        let closingMarkers: Set<String>
+
+        if firstTrimmed == "---" {
+            format = .yaml
+            closingMarkers = ["---", "..."]
+        } else if firstTrimmed == "+++" {
+            format = .toml
+            closingMarkers = ["+++"]
+        } else {
+            return nil
+        }
+
+        var closingIndex: Int?
+        var byteCount = lines[0].utf8.count
+        for idx in 1..<lines.count {
+            let trimmed = lines[idx].trimmingCharacters(in: .whitespaces)
+            if closingMarkers.contains(trimmed) {
+                closingIndex = idx
+                break
+            }
+            byteCount += lines[idx].utf8.count + 1
+            if byteCount > maxFrontMatterBytes {
+                return nil
+            }
+        }
+
+        guard let endIdx = closingIndex, endIdx > 1 else {
+            return nil
+        }
+
+        let fmLines = Array(lines[1..<endIdx])
+        let entries: [FrontMatterEntry]
+        switch format {
+        case .yaml:
+            entries = parseYAMLFrontMatter(lines: fmLines)
+        case .toml:
+            entries = parseTOMLFrontMatter(lines: fmLines)
+        }
+
+        guard !entries.isEmpty else {
+            return nil
+        }
+
+        let remaining = lines.dropFirst(endIdx + 1).joined(separator: "\n")
+        return ExtractedFrontMatter(
+            format: format,
+            entries: entries,
+            remainingBody: remaining
+        )
+    }
+
+    private static func parseYAMLFrontMatter(lines: [String]) -> [FrontMatterEntry] {
+        var entries: [FrontMatterEntry] = []
+        var i = 0
+
+        while i < lines.count {
+            let line = lines[i]
+            let trimmed = line.trimmingCharacters(in: .whitespaces)
+            if trimmed.isEmpty || trimmed.hasPrefix("#") {
+                i += 1
+                continue
+            }
+
+            // Top-level YAML key (not indented, not a list bullet)
+            guard !line.hasPrefix(" "), !line.hasPrefix("\t"), !trimmed.hasPrefix("-"),
+                  let colonIdx = line.firstIndex(of: ":")
+            else {
+                i += 1
+                continue
+            }
+
+            let rawKey = String(line[..<colonIdx]).trimmingCharacters(in: .whitespaces)
+            let key = unquoteScalar(rawKey)
+            guard !key.isEmpty else {
+                i += 1
+                continue
+            }
+
+            let afterColon = line.index(after: colonIdx)
+            let rawRest = String(line[afterColon...]).trimmingCharacters(in: .whitespaces)
+
+            // Case 1: Inline array `[a, b, c]`
+            if rawRest.hasPrefix("[") && rawRest.hasSuffix("]") {
+                let items = parseInlineArray(rawRest)
+                entries.append(FrontMatterEntry(key: key, value: "", items: items))
+                i += 1
+                continue
+            }
+
+            // Case 2: Multi-line block scalar (`|`, `>`, `|-`, `>-`) or indented children / sequence
+            if rawRest.isEmpty || rawRest == "|" || rawRest == ">" || rawRest == "|-" || rawRest == ">-" {
+                var listItems: [String] = []
+                var textLines: [String] = []
+                var j = i + 1
+                while j < lines.count {
+                    let sub = lines[j]
+                    let subTrim = sub.trimmingCharacters(in: .whitespaces)
+                    if subTrim.isEmpty {
+                        j += 1
+                        continue
+                    }
+                    let isIndented = sub.hasPrefix(" ") || sub.hasPrefix("\t")
+                    let isTopSequenceItem = rawRest.isEmpty && subTrim.hasPrefix("- ")
+                    guard isIndented || isTopSequenceItem else { break }
+
+                    if rawRest.isEmpty, subTrim.hasPrefix("- ") {
+                        let itemVal = unquoteScalar(String(subTrim.dropFirst(2)).trimmingCharacters(in: .whitespaces))
+                        if !itemVal.isEmpty {
+                            listItems.append(itemVal)
+                        }
+                    } else {
+                        textLines.append(subTrim)
+                    }
+                    j += 1
+                }
+
+                if !listItems.isEmpty {
+                    entries.append(FrontMatterEntry(key: key, value: "", items: listItems))
+                } else {
+                    let joined = textLines.joined(separator: " ")
+                    entries.append(FrontMatterEntry(key: key, value: joined, items: []))
+                }
+                i = j
+                continue
+            }
+
+            // Case 3: Single-line scalar
+            entries.append(FrontMatterEntry(key: key, value: unquoteScalar(rawRest), items: []))
+            i += 1
+        }
+
+        return entries
+    }
+
+    private static func parseTOMLFrontMatter(lines: [String]) -> [FrontMatterEntry] {
+        var entries: [FrontMatterEntry] = []
+        var currentSection: String?
+
+        for line in lines {
+            let trimmed = line.trimmingCharacters(in: .whitespaces)
+            if trimmed.isEmpty || trimmed.hasPrefix("#") {
+                continue
+            }
+            if trimmed.hasPrefix("[") && trimmed.hasSuffix("]") {
+                let sec = String(trimmed.dropFirst().dropLast()).trimmingCharacters(in: .whitespaces)
+                if !sec.isEmpty {
+                    currentSection = sec
+                }
+                continue
+            }
+            guard let eqIdx = trimmed.firstIndex(of: "=") else {
+                continue
+            }
+            let rawKey = unquoteScalar(String(trimmed[..<eqIdx]).trimmingCharacters(in: .whitespaces))
+            guard !rawKey.isEmpty else { continue }
+            let fullKey = currentSection.map { "\($0).\(rawKey)" } ?? rawKey
+            let rawVal = String(trimmed[trimmed.index(after: eqIdx)...]).trimmingCharacters(in: .whitespaces)
+
+            if rawVal.hasPrefix("[") && rawVal.hasSuffix("]") {
+                entries.append(FrontMatterEntry(key: fullKey, value: "", items: parseInlineArray(rawVal)))
+            } else {
+                entries.append(FrontMatterEntry(key: fullKey, value: unquoteScalar(rawVal), items: []))
+            }
+        }
+        return entries
+    }
+
+    private static func parseInlineArray(_ raw: String) -> [String] {
+        let inner = String(raw.dropFirst().dropLast()).trimmingCharacters(in: .whitespaces)
+        guard !inner.isEmpty else { return [] }
+        var items: [String] = []
+        var current = ""
+        var quote: Character?
+        var escaped = false
+
+        for ch in inner {
+            if let q = quote {
+                if escaped {
+                    current.append(ch)
+                    escaped = false
+                } else if ch == "\\" {
+                    escaped = true
+                } else if ch == q {
+                    quote = nil
+                } else {
+                    current.append(ch)
+                }
+            } else if ch == "\"" || ch == "'" {
+                quote = ch
+            } else if ch == "," {
+                let cleaned = unquoteScalar(current.trimmingCharacters(in: .whitespaces))
+                if !cleaned.isEmpty {
+                    items.append(cleaned)
+                }
+                current = ""
+            } else {
+                current.append(ch)
+            }
+        }
+        let last = unquoteScalar(current.trimmingCharacters(in: .whitespaces))
+        if !last.isEmpty {
+            items.append(last)
+        }
+        return items
+    }
+
+    private static func unquoteScalar(_ raw: String) -> String {
+        let s = raw.trimmingCharacters(in: .whitespaces)
+        if s.count >= 2 {
+            if (s.hasPrefix("\"") && s.hasSuffix("\"")) || (s.hasPrefix("'") && s.hasSuffix("'")) {
+                return String(s.dropFirst().dropLast())
+            }
+        }
+        return s
+    }
+
+    private static func renderFrontMatterCard(_ fm: ExtractedFrontMatter) -> String {
+        var rows = ""
+        rows.reserveCapacity(fm.entries.count * 80)
+
+        for entry in fm.entries {
+            let valHTML: String
+            if !entry.items.isEmpty {
+                let pills = entry.items
+                    .map { "<span class=\"fm-pill\">\(HTMLTextEscaper.escape($0))</span>" }
+                    .joined(separator: " ")
+                valHTML = "<div class=\"fm-pills\">\(pills)</div>"
+            } else if entry.value.isEmpty {
+                valHTML = "<span class=\"fm-empty\">—</span>"
+            } else {
+                valHTML = HTMLTextEscaper.escape(entry.value)
+            }
+            rows.append("<tr><th class=\"fm-key\">\(HTMLTextEscaper.escape(entry.key))</th><td class=\"fm-val\">\(valHTML)</td></tr>\n")
+        }
+
+        return """
+        <section class="frontmatter-card" aria-label="\(fm.format.rawValue) Front Matter">
+          <div class="frontmatter-head">
+            <span class="frontmatter-badge">\(fm.format.rawValue) Front Matter</span>
+          </div>
+          <table class="frontmatter-table">
+            <tbody>
+            \(rows)
+            </tbody>
+          </table>
+        </section>
+        """
     }
 
     private struct Visitor: MarkupVisitor {

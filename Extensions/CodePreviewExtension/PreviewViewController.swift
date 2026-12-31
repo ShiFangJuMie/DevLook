@@ -12,10 +12,18 @@ final class PreviewViewController: NSViewController, QLPreviewingController {
     private let rootContainer = NSView(frame: NSRect(x: 0, y: 0, width: 820, height: 560))
     private var webContainer: PreviewWebContainerView?
     private var videoPlayerView: AVPlayerView?
+    private var activeBuildTask: Task<PreviewPayload, Error>?
 
     override func loadView() {
         self.view = rootContainer
         self.preferredContentSize = NSSize(width: 820, height: 560)
+    }
+
+    override func viewDidDisappear() {
+        super.viewDidDisappear()
+        activeBuildTask?.cancel()
+        activeBuildTask = nil
+        videoPlayerView?.player?.pause()
     }
 
     func preparePreviewOfFile(at url: URL) async throws {
@@ -23,25 +31,36 @@ final class PreviewViewController: NSViewController, QLPreviewingController {
             loadView()
         }
 
+        // Cancel any previous in-flight preview build when rapidly scrubbing files in Finder
+        activeBuildTask?.cancel()
+
         let settings = SettingsStore.shared.load()
         let locale = PreviewLocale.current()
         let ext = url.pathExtension.lowercased()
 
+        let buildTask = Task.detached(priority: .userInitiated) {
+            try Task.checkCancellation()
+            return try PreviewDocumentBuilder.buildPreview(
+                for: url,
+                forceMarkdownMode: false,
+                settings: settings,
+                locale: locale
+            )
+        }
+        activeBuildTask = buildTask
+
         do {
-            let payload = try await Task.detached(priority: .userInitiated) {
-                try PreviewDocumentBuilder.buildPreview(
-                    for: url,
-                    forceMarkdownMode: false,
-                    settings: settings,
-                    locale: locale
-                )
-            }.value
+            let payload = try await buildTask.value
+            guard !Task.isCancelled, activeBuildTask == buildTask else { return }
 
             teardownVideoPlayer()
             let web = ensureWebContainer()
             await web.load(payload: payload)
             Self.logger.notice("Rendered text preview for \(url.lastPathComponent, privacy: .public) as \(payload.metadata.languageID, privacy: .public)")
+        } catch is CancellationError {
+            return
         } catch SafeFileReadError.binaryFileDetected(let reason) {
+            guard !Task.isCancelled, activeBuildTask == buildTask else { return }
             // Because we claim `public.mpeg-2-transport-stream` / `public.avchd-mpeg-2-transport-stream`
             // so TypeScript `.ts` / `.mts` source files get highlighted, gracefully play real MPEG-TS videos
             // inline with AVPlayerView instead of breaking native video Quick Look!

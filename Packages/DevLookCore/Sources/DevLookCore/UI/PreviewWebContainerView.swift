@@ -25,8 +25,12 @@ public final class PreviewWebContainerView: NSView, WKNavigationDelegate {
     private static let copyHandlerName = "devlookCopy"
 
     private let webView: WKWebView
+    private let contentController: WKUserContentController
     private var currentRawSourceText: String = ""
+    private var allowCopyAll: Bool = true
     private var pendingLoadContinuation: CheckedContinuation<Void, Never>?
+    private var loadTimeoutTask: Task<Void, Never>?
+    private var isTornDown: Bool = false
 
     public override init(frame frameRect: NSRect) {
         let contentController = WKUserContentController()
@@ -39,6 +43,7 @@ public final class PreviewWebContainerView: NSView, WKNavigationDelegate {
         wv.translatesAutoresizingMaskIntoConstraints = false
         wv.underPageBackgroundColor = .windowBackgroundColor
         self.webView = wv
+        self.contentController = contentController
 
         super.init(frame: frameRect)
 
@@ -60,27 +65,49 @@ public final class PreviewWebContainerView: NSView, WKNavigationDelegate {
         fatalError("init(coder:) has not been implemented")
     }
 
+    /// Releases WebKit message handlers, cancels pending load waits, and clears transient memory.
+    public func teardown() {
+        guard !isTornDown else { return }
+        isTornDown = true
+        loadTimeoutTask?.cancel()
+        loadTimeoutTask = nil
+        resumePendingContinuationIfNeeded()
+        currentRawSourceText = ""
+        webView.stopLoading()
+        webView.navigationDelegate = nil
+        contentController.removeScriptMessageHandler(forName: Self.copyHandlerName)
+    }
+
     /// Loads a `PreviewPayload` and suspends until WebKit finishes rendering the offline HTML
     /// (with a short safety timeout so QuickLook never stalls).
     public func load(payload: PreviewPayload) async {
+        guard !isTornDown else { return }
+        loadTimeoutTask?.cancel()
         resumePendingContinuationIfNeeded()
-        currentRawSourceText = payload.rawSourceText
+        allowCopyAll = !payload.metadata.isTruncated
+        currentRawSourceText = allowCopyAll ? payload.rawSourceText : ""
 
         await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
             self.pendingLoadContinuation = continuation
+            self.webView.stopLoading()
             self.webView.loadHTMLString(payload.html, baseURL: URL(string: "about:blank"))
 
             // Safety timeout (1.5s) in case WebKit cancels navigation during rapid Finder scrubbing
-            Task { @MainActor [weak self] in
+            self.loadTimeoutTask = Task { @MainActor [weak self] in
                 try? await Task.sleep(nanoseconds: 1_500_000_000)
+                guard !Task.isCancelled else { return }
                 self?.resumePendingContinuationIfNeeded()
             }
         }
     }
 
-    public func loadHTMLDirectly(_ html: String, rawSourceText: String = "") {
+    public func loadHTMLDirectly(_ html: String, rawSourceText: String = "", allowCopyAll: Bool = true) {
+        guard !isTornDown else { return }
+        loadTimeoutTask?.cancel()
         resumePendingContinuationIfNeeded()
-        currentRawSourceText = rawSourceText
+        self.allowCopyAll = allowCopyAll
+        currentRawSourceText = allowCopyAll ? rawSourceText : ""
+        webView.stopLoading()
         webView.loadHTMLString(html, baseURL: URL(string: "about:blank"))
     }
 
@@ -94,6 +121,8 @@ public final class PreviewWebContainerView: NSView, WKNavigationDelegate {
     }
 
     private func resumePendingContinuationIfNeeded() {
+        loadTimeoutTask?.cancel()
+        loadTimeoutTask = nil
         if let cont = pendingLoadContinuation {
             pendingLoadContinuation = nil
             cont.resume()
@@ -108,8 +137,10 @@ public final class PreviewWebContainerView: NSView, WKNavigationDelegate {
            !selected.isEmpty
         {
             textToCopy = selected
-        } else {
+        } else if allowCopyAll {
             textToCopy = currentRawSourceText
+        } else {
+            return
         }
         let pb = NSPasteboard.general
         pb.clearContents()
