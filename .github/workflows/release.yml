@@ -17,10 +17,10 @@ permissions:
 jobs:
   package-and-release:
     name: Build & Publish macOS arm64 Release
-    runs-on: macos-15
+    runs-on: macos-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Resolve version
         id: meta
@@ -30,10 +30,20 @@ jobs:
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
 
+      - name: Cache SwiftPM dependencies & build artifacts
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/Library/Caches/org.swift.swiftpm
+            ~/Library/Developer/Xcode/DerivedData/DevLook-Build/swift-build
+          key: swiftpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Packages/DevLookCore/Package.resolved', 'Packages/DevLookCore/Package.swift') }}
+          restore-keys: |
+            swiftpm-${{ runner.os }}-${{ runner.arch }}-
+
       - name: Run unit tests
         run: make test
 
-      - name: Build & package DMG + ZIP (arm64)
+      - name: Build & package DMG + ZIP (arm64, deployment target macOS 15.0)
         env:
           VERSION: ${{ steps.meta.outputs.version }}
         run: |
@@ -41,26 +51,37 @@ jobs:
           ./scripts/package_dmg.sh
 
       - name: Publish GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ steps.meta.outputs.tag }}
-          name: DevLook ${{ steps.meta.outputs.tag }}
-          generate_release_notes: true
-          body: |
-            ### Installation (Apple Silicon · macOS 15.0+)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          NOTES_FILE="$(mktemp)"
+          cat > "$NOTES_FILE" <<EOF
+          ### Installation (Apple Silicon · macOS 15.0+)
 
-            1. Download **`DevLook-${{ steps.meta.outputs.version }}-arm64.dmg`** and drag **`DevLook.app`** into `/Applications`.
-            2. Because DevLook is an independent open-source app signed ad-hoc (without a paid Apple Developer ID), clear the macOS quarantine flag once after copying:
-               ```bash
-               xattr -cr /Applications/DevLook.app
-               ```
-            3. Launch **`DevLook.app`** once, then enable **DevLook — Code & Dotfiles** and **DevLook — Markdown** in **System Settings → General → Login Items & Extensions → Quick Look** (and run `qlmanage -r` if Finder caches old icons).
+          1. Download **\`DevLook-${VERSION}-arm64.dmg\`** and drag **\`DevLook.app\`** into \`/Applications\`.
+          2. Because DevLook is an independent open-source app signed ad-hoc (without a paid Apple Developer ID), clear the macOS quarantine flag once after copying:
+             \`\`\`bash
+             xattr -cr /Applications/DevLook.app
+             \`\`\`
+          3. Launch **\`DevLook.app\`** once, then enable **DevLook — Code & Dotfiles** and **DevLook — Markdown** in **System Settings → General → Login Items & Extensions → Quick Look** (and run \`qlmanage -r\` if Finder caches old icons).
 
-            > Or install via Homebrew Cask:
-            > ```bash
-            > brew install --cask --no-quarantine https://raw.githubusercontent.com/ShiFangJuMie/DevLook/main/Casks/devlook.rb
-            > ```
-          files: |
-            dist/DevLook-*.dmg
-            dist/DevLook-*.zip
-            dist/SHA256SUMS.txt
+          > Or install via Homebrew Cask:
+          > \`\`\`bash
+          > brew install --cask --no-quarantine https://raw.githubusercontent.com/ShiFangJuMie/DevLook/main/Casks/devlook.rb
+          > \`\`\`
+          EOF
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/DevLook-*.dmg dist/DevLook-*.zip dist/SHA256SUMS.txt --clobber
+            gh release edit "$TAG" --title "DevLook $TAG" --notes-file "$NOTES_FILE"
+          else
+            gh release create "$TAG" \
+              dist/DevLook-*.dmg \
+              dist/DevLook-*.zip \
+              dist/SHA256SUMS.txt \
+              --title "DevLook $TAG" \
+              --generate-notes \
+              --notes-file "$NOTES_FILE"
+          fi
