@@ -599,6 +599,8 @@ enum LexicalHighlighter {
             return rawLines.map(highlightMakefileLine)
         case .sql:
             return rawLines.map { highlightKeywordLine($0, keywords: Self.sqlKeywords, lineComment: "--", hashComment: true) }
+        case .sshKey:
+            return rawLines.map(highlightSSHKeyLine)
         case .cfamily:
             return rawLines.map { highlightKeywordLine($0, keywords: Self.cFamilyKeywords, lineComment: "//", hashComment: true) }
         }
@@ -622,6 +624,85 @@ enum LexicalHighlighter {
             return span(.deletion, line)
         }
         return HTMLTextEscaper.escape(line)
+    }
+
+    private static func isOpenSSHKeyTypeToken(_ token: Substring) -> Bool {
+        token.hasPrefix("ssh-")
+            || token.hasPrefix("ecdsa-sha2-")
+            || token.hasPrefix("sk-ssh-")
+            || token.hasPrefix("sk-ecdsa-")
+            || token.hasSuffix("-cert-v01@openssh.com")
+    }
+
+    private static func highlightSSHKeyLine(_ line: String) -> String {
+        let trimmed = line.trimmingCharacters(in: .whitespaces)
+        if trimmed.isEmpty {
+            return ""
+        }
+        if trimmed.hasPrefix("#") {
+            return span(.comment, line)
+        }
+        if (trimmed.hasPrefix("-----BEGIN ") && trimmed.hasSuffix("-----"))
+            || (trimmed.hasPrefix("-----END ") && trimmed.hasSuffix("-----"))
+            || (trimmed.hasPrefix("---- BEGIN ") && trimmed.hasSuffix("----"))
+            || (trimmed.hasPrefix("---- END ") && trimmed.hasSuffix("----"))
+        {
+            return span(.heading, line)
+        }
+
+        // Split into whitespace-delimited tokens while locating `<key-type> <base64> [comment...]`
+        var tokenRanges: [Range<String.Index>] = []
+        var idx = line.startIndex
+        while idx < line.endIndex {
+            while idx < line.endIndex && (line[idx] == " " || line[idx] == "\t") {
+                idx = line.index(after: idx)
+            }
+            guard idx < line.endIndex else { break }
+            let start = idx
+            while idx < line.endIndex && line[idx] != " " && line[idx] != "\t" {
+                idx = line.index(after: idx)
+            }
+            tokenRanges.append(start..<idx)
+        }
+
+        if let keyTypePos = tokenRanges.firstIndex(where: { isOpenSSHKeyTypeToken(line[$0]) }) {
+            let typeRange = tokenRanges[keyTypePos]
+            var out = ""
+
+            // Optional prefix options or known_hosts hostnames before key type
+            if typeRange.lowerBound > line.startIndex {
+                out += span(.attribute, String(line[..<typeRange.lowerBound]))
+            }
+            out += span(.keyword, String(line[typeRange]))
+
+            if keyTypePos + 1 < tokenRanges.count {
+                let blobRange = tokenRanges[keyTypePos + 1]
+                out += HTMLTextEscaper.escape(line[typeRange.upperBound..<blobRange.lowerBound])
+                out += span(.string, String(line[blobRange]))
+
+                // Optional trailing comment (e.g. `user@host`)
+                if blobRange.upperBound < line.endIndex {
+                    out += span(.function, String(line[blobRange.upperBound...]))
+                }
+            } else if typeRange.upperBound < line.endIndex {
+                out += HTMLTextEscaper.escape(line[typeRange.upperBound...])
+            }
+            return out
+        }
+
+        // RFC 4716 / PGP header metadata lines (e.g. `Comment: "2048-bit RSA"`)
+        if let colonIdx = line.firstIndex(of: ":"), !trimmed.contains(" ") || line[..<colonIdx].allSatisfy({ $0.isLetter || $0 == "-" }) {
+            let keyPart = String(line[..<colonIdx])
+            if !keyPart.isEmpty, keyPart.allSatisfy({ $0.isASCII && ($0.isLetter || $0 == "-") }) {
+                let afterColon = line.index(after: colonIdx)
+                return span(.property, keyPart)
+                    + span(.operatorPunct, ":")
+                    + span(.function, String(line[afterColon...]))
+            }
+        }
+
+        // Pure Base64 body line inside PEM / PGP / SSH2 armored blocks
+        return span(.string, line)
     }
 
     private static func highlightDotenvLine(_ line: String) -> String {

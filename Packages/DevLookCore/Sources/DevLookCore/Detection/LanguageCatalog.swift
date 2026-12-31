@@ -5,6 +5,7 @@ public enum LexicalFamily: String, Codable, Equatable, Sendable {
     case makefile
     case sql
     case diff
+    case sshKey
     case cfamily
 }
 
@@ -248,7 +249,7 @@ public enum LanguageCatalog {
             displayName: "Dotenv / Config",
             engine: .lexical(family: .dotenv),
             extensions: [
-                "env", "ini", "inf", "cfg", "conf", "config", "properties", "prop", "prefs",
+                "env", "ini", "inf", "cfg", "conf", "config", "ovpn", "properties", "prop", "prefs",
                 "gitconfig", "gitmodules", "editorconfig", "npmrc", "yarnrc",
                 "curlrc", "wgetrc", "netrc", "screenrc", "shellcheckrc",
                 "flake8", "pep8", "pylintrc", "coveragerc", "bandit", "flowconfig",
@@ -260,6 +261,13 @@ public enum LanguageCatalog {
                 ".shellcheckrc", ".flake8", ".pep8", ".pylintrc", ".coveragerc", ".bandit", ".flowconfig",
                 ".swiftformat", ".htaccess", ".htpasswd",
             ]
+        ),
+        LanguageDefinition(
+            id: "sshkey",
+            displayName: "SSH / Public Key",
+            engine: .lexical(family: .sshKey),
+            extensions: ["pub", "asc", "csr"],
+            exactFilenames: ["authorized_keys", "authorized_keys2", "known_hosts"]
         ),
         LanguageDefinition(
             id: "makefile",

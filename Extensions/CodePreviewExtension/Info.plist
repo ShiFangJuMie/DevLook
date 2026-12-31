@@ -105,6 +105,10 @@
 				<string>com.apple.xcode.strings-dictionary</string>
 				<string>public.css</string>
 				<string>public.tex</string>
+				<string>org.libreoffice.mspub-document</string>
+				<string>com.microsoft.publisher.pub</string>
+				<string>com.microsoft.publisher</string>
+				<string>public.openssh-public-key</string>
 				<string>public.source-code</string>
 				<string>public.script</string>
 				<string>public.unix-executable</string>
@@ -113,6 +117,7 @@
 				<string>com.devlook.format.yaml</string>
 				<string>com.devlook.format.toml</string>
 				<string>com.devlook.format.dotfiles</string>
+				<string>com.devlook.format.ssh-keys</string>
 				<string>com.devlook.format.config</string>
 				<string>com.devlook.format.javascript</string>
 				<string>com.devlook.format.typescript</string>
@@ -332,6 +337,26 @@
 		</dict>
 		<dict>
 			<key>UTTypeIdentifier</key>
+			<string>com.devlook.format.ssh-keys</string>
+			<key>UTTypeDescription</key>
+			<string>OpenSSH &amp; ASCII-Armored Public Key</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.source-code</string>
+				<string>public.plain-text</string>
+			</array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>pub</string>
+					<string>asc</string>
+					<string>csr</string>
+				</array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
 			<string>com.devlook.format.config</string>
 			<key>UTTypeDescription</key>
 			<string>Configuration, Docs &amp; Log Text</string>
@@ -349,6 +374,7 @@
 					<string>cfg</string>
 					<string>ini</string>
 					<string>inf</string>
+					<string>ovpn</string>
 					<string>properties</string>
 					<string>prop</string>
 					<string>prefs</string>

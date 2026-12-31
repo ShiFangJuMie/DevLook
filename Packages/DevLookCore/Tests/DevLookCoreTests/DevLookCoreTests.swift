@@ -49,6 +49,16 @@ struct LanguageDetectorTests {
         #expect(LanguageDetector.detect(filename: "rules.mdc").language.id == "markdown")
         #expect(LanguageDetector.detect(filename: "SKILL.md").language.id == "markdown")
         #expect(LanguageDetector.detect(filename: "demo.ipynb").language.id == "ipynb")
+        #expect(LanguageDetector.detect(filename: "id_ed25519.pub").language.id == "sshkey")
+        #expect(LanguageDetector.detect(filename: "id_rsa.pub.bak").language.id == "sshkey")
+        #expect(LanguageDetector.detect(filename: "authorized_keys").language.id == "sshkey")
+        #expect(LanguageDetector.detect(filename: "known_hosts").language.id == "sshkey")
+        #expect(
+            LanguageDetector.detect(
+                filename: "deploy_key",
+                firstLine: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl ops@prod"
+            ).language.id == "sshkey"
+        )
     }
 
     @Test("Respects custom rules and wrapper toggle setting")
@@ -134,6 +144,13 @@ struct SafeFileReaderTests {
         try Data([0x48, 0x65, 0x6C, 0x00, 0x6F]).write(to: rawBin)
         #expect(throws: SafeFileReadError.self) {
             _ = try SafeFileReader.read(url: rawBin)
+        }
+
+        // Binary Microsoft Publisher OLE2 .pub document must still be rejected cleanly
+        let msPub = dir.appendingPathComponent("brochure.pub")
+        try Data([0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1, 0x00, 0x00]).write(to: msPub)
+        #expect(throws: SafeFileReadError.binaryFileDetected(reason: "OLE2 Compound Document")) {
+            _ = try SafeFileReader.read(url: msPub)
         }
     }
 

@@ -287,9 +287,12 @@ public enum PreviewDocumentBuilder {
         }
 
         let themeRules = ThemePalette.cssThemeRules(for: settings.theme)
-        let wrapInitialActive = settings.wordWrap ? " active" : ""
+        // Single-line public keys (e.g. id_rsa.pub) default to wrapped so the key type, Base64 body,
+        // and trailing user@host comment are all visible at a glance without horizontal scrolling.
+        let effectiveWordWrap = settings.wordWrap || language.id == "sshkey"
+        let wrapInitialActive = effectiveWordWrap ? " active" : ""
         let wrapHiddenAttr = initialViewMode == "source" ? "" : " hidden"
-        let sourceWrapClass = settings.wordWrap ? " wrap-lines" : ""
+        let sourceWrapClass = effectiveWordWrap ? " wrap-lines" : ""
 
         let copyButtonHTML: String
         if metadata.isTruncated {

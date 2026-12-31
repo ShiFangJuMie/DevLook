@@ -108,6 +108,10 @@
     "com.apple.xcode.strings-dictionary",
     "public.css",
     "public.tex",
+    "org.libreoffice.mspub-document",
+    "com.microsoft.publisher.pub",
+    "com.microsoft.publisher",
+    "public.openssh-public-key",
     "public.source-code",
     "public.script",
     "public.unix-executable",
@@ -239,6 +243,12 @@
       ]
     },
     {
+      "uti": "com.devlook.format.ssh-keys",
+      "description": "OpenSSH & ASCII-Armored Public Key",
+      "conformsTo": ["public.source-code", "public.plain-text"],
+      "extensions": ["pub", "asc", "csr"]
+    },
+    {
       "uti": "com.devlook.format.config",
       "description": "Configuration, Docs & Log Text",
       "conformsTo": ["public.source-code", "public.plain-text"],
@@ -248,6 +258,7 @@
         "cfg",
         "ini",
         "inf",
+        "ovpn",
         "properties",
         "prop",
         "prefs",

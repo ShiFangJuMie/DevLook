@@ -449,4 +449,27 @@ struct RenderingTests {
         #expect(wrapToggleMsStr != "fail")
         #expect((Int(wrapToggleMsStr) ?? 9999) < 200, "Expected wrap toggle to stay snappy, took \(wrapToggleMsStr)ms")
     }
+
+    @Test("Renders OpenSSH .pub public keys with algorithm/comment highlighting and automatic soft wrap")
+    func rendersOpenSSHPublicKey() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("DevLookSSH-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+
+        let pubURL = dir.appendingPathComponent("id_ed25519.pub")
+        let pubKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl dev@macbook.local\n"
+        try Data(pubKey.utf8).write(to: pubURL)
+
+        let payload = try PreviewDocumentBuilder.buildPreview(
+            for: pubURL,
+            settings: DevLookSettings(wordWrap: false),
+            locale: .english
+        )
+        #expect(payload.metadata.languageID == "sshkey")
+        #expect(payload.metadata.languageDisplayName == "SSH / Public Key")
+        #expect(payload.html.contains("<span class=\"hl-kw\">ssh-ed25519</span>"))
+        #expect(payload.html.contains("<span class=\"hl-fn\"> dev@macbook.local</span>"))
+        // Even when global wordWrap is false, single-line .pub keys default to wrapped so comment is visible
+        #expect(payload.html.contains("class=\"code-container wrap-lines\""))
+    }
 }

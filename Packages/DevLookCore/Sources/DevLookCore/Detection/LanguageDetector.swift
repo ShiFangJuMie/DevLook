@@ -110,16 +110,24 @@ public enum LanguageDetector {
             )
         }
 
-        // Tier 4: Shebang fallback for extensionless / unknown script files
-        if let firstLine,
-           let (lang, interpreter) = detectFromShebang(firstLine)
-        {
-            return LanguageDetectionResult(
-                language: lang,
-                matchSource: .shebang(interpreter),
-                strippedWrappers: stripped,
-                effectiveFilename: effectiveName
-            )
+        // Tier 4: Shebang or OpenSSH / PEM key header fallback for extensionless files
+        if let firstLine {
+            if let (lang, interpreter) = detectFromShebang(firstLine) {
+                return LanguageDetectionResult(
+                    language: lang,
+                    matchSource: .shebang(interpreter),
+                    strippedWrappers: stripped,
+                    effectiveFilename: effectiveName
+                )
+            }
+            if let sshLang = detectFromKeyHeader(firstLine) {
+                return LanguageDetectionResult(
+                    language: sshLang,
+                    matchSource: .shebang("ssh-key"),
+                    strippedWrappers: stripped,
+                    effectiveFilename: effectiveName
+                )
+            }
         }
 
         // Tier 5: Plain text fallback
@@ -287,5 +295,28 @@ public enum LanguageDetector {
             return nil
         }
         return (lang, interpreter)
+    }
+
+    private static func detectFromKeyHeader(_ firstLine: String) -> LanguageDefinition? {
+        let trimmed = firstLine.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+        let sshPrefixes = [
+            "ssh-ed25519 ",
+            "ssh-rsa ",
+            "ssh-dss ",
+            "ecdsa-sha2-",
+            "sk-ssh-ed25519@",
+            "sk-ecdsa-sha2-",
+            "---- BEGIN SSH2 PUBLIC KEY ----",
+            "-----BEGIN PUBLIC KEY-----",
+            "-----BEGIN RSA PUBLIC KEY-----",
+            "-----BEGIN OPENSSH ",
+            "-----BEGIN PGP PUBLIC KEY BLOCK-----",
+            "-----BEGIN CERTIFICATE REQUEST-----",
+        ]
+        if sshPrefixes.contains(where: { trimmed.hasPrefix($0) }) {
+            return LanguageCatalog.language(forID: "sshkey")
+        }
+        return nil
     }
 }
